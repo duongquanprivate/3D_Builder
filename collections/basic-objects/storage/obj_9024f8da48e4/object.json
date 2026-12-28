@@ -1,0 +1,22 @@
+{
+ "schemaVersion": 1,
+ "id": "obj_9024f8da48e4",
+ "name": "Locker bank",
+ "type": "Storage",
+ "spaces": [
+  "Office"
+ ],
+ "size": [
+  1.2,
+  1.88,
+  0.48
+ ],
+ "slots": [
+  "Plinth",
+  "Door",
+  "Vent",
+  "Handle"
+ ],
+ "createdAt": "2026-12-26T07:24:27.234Z",
+ "updatedAt": "2026-12-26T07:24:27.234Z"
+}

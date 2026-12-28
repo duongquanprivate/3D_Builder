@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "automobile-model",
+  "name": "Automobile Model",
+  "description": "Car showroom and service center objects (Toyota Soc Trang layout).",
+  "editable": true,
+  "spaces": [
+    "Showroom",
+    "Service reception",
+    "Workshop",
+    "Parts warehouse",
+    "Outdoor"
+  ],
+  "types": [
+    "Vehicle",
+    "Showroom",
+    "Workshop",
+    "Parts & storage",
+    "Facility"
+  ]
+}

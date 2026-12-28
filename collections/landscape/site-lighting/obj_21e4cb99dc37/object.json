@@ -1,0 +1,22 @@
+{
+ "schemaVersion": 1,
+ "id": "obj_21e4cb99dc37",
+ "name": "Parking light",
+ "type": "Site lighting",
+ "spaces": [
+  "Parking lot",
+  "Outdoor"
+ ],
+ "size": [
+  2.8,
+  8.08,
+  0.44
+ ],
+ "slots": [
+  "Base",
+  "Pole",
+  "Lamp"
+ ],
+ "createdAt": "2026-12-26T08:01:30.350Z",
+ "updatedAt": "2026-12-26T08:01:30.350Z"
+}

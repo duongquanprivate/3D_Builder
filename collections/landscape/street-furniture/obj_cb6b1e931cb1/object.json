@@ -1,0 +1,22 @@
+{
+ "schemaVersion": 1,
+ "id": "obj_cb6b1e931cb1",
+ "name": "Motorbike shelter",
+ "type": "Street furniture",
+ "spaces": [
+  "Outdoor",
+  "Parking lot"
+ ],
+ "size": [
+  5,
+  2.48,
+  2.5
+ ],
+ "slots": [
+  "Post",
+  "Roof",
+  "Rail"
+ ],
+ "createdAt": "2026-12-26T08:01:26.635Z",
+ "updatedAt": "2026-12-26T08:01:26.635Z"
+}

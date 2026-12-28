@@ -1,0 +1,23 @@
+{
+ "schemaVersion": 1,
+ "id": "obj_4e167522de48",
+ "name": "Fire pump set",
+ "type": "Facility",
+ "spaces": [
+  "Workshop",
+  "Outdoor"
+ ],
+ "size": [
+  1.95,
+  1.2,
+  0.7
+ ],
+ "slots": [
+  "Dark",
+  "Red",
+  "Steel",
+  "Gauge"
+ ],
+ "createdAt": "2026-12-26T07:24:10.996Z",
+ "updatedAt": "2026-12-26T07:24:10.996Z"
+}

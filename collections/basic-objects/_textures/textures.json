@@ -1,0 +1,19 @@
+[
+ {
+  "id": "ph_oak_veneer_01",
+  "name": "Oak Veneer 01",
+  "category": "wood",
+  "base": "wood",
+  "size": 1.83,
+  "maps": {
+   "color": "ph_oak_veneer_01_color.jpg",
+   "normal": "ph_oak_veneer_01_normal.jpg",
+   "rough": "ph_oak_veneer_01_rough.jpg"
+  },
+  "provider": "polyhaven",
+  "creator": "Jenelle van Heerden",
+  "license": "CC0",
+  "sourceUrl": "https://polyhaven.com/a/oak_veneer_01",
+  "createdAt": "2026-12-24T05:46:05.073Z"
+ }
+]

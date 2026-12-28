@@ -1,0 +1,23 @@
+{
+ "schemaVersion": 1,
+ "id": "obj_27929eee6381",
+ "name": "Parts rack",
+ "type": "Parts & storage",
+ "spaces": [
+  "Parts warehouse"
+ ],
+ "size": [
+  2.77,
+  2.645,
+  0.87
+ ],
+ "slots": [
+  "Upright",
+  "Beam",
+  "Deck",
+  "Carton",
+  "Tote"
+ ],
+ "createdAt": "2026-12-26T07:24:07.418Z",
+ "updatedAt": "2026-12-26T07:24:07.418Z"
+}

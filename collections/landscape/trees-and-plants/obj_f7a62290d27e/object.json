@@ -1,0 +1,22 @@
+{
+ "schemaVersion": 1,
+ "id": "obj_f7a62290d27e",
+ "name": "Palm tree",
+ "type": "Trees & plants",
+ "spaces": [
+  "Outdoor",
+  "Entrance"
+ ],
+ "size": [
+  5,
+  7,
+  5
+ ],
+ "slots": [
+  "Trunk",
+  "Crown",
+  "Fronds"
+ ],
+ "createdAt": "2026-12-26T08:02:46.529Z",
+ "updatedAt": "2026-12-26T08:02:46.529Z"
+}

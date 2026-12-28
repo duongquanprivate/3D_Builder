@@ -1,0 +1,22 @@
+{
+ "schemaVersion": 1,
+ "id": "obj_d21d785442f5",
+ "name": "Air compressor",
+ "type": "Workshop",
+ "spaces": [
+  "Workshop"
+ ],
+ "size": [
+  1.45,
+  1.3,
+  0.6
+ ],
+ "slots": [
+  "Tank",
+  "Dark",
+  "Motor",
+  "Steel"
+ ],
+ "createdAt": "2026-12-26T07:24:06.174Z",
+ "updatedAt": "2026-12-26T07:24:06.174Z"
+}

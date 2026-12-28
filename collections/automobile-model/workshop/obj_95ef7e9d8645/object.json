@@ -1,0 +1,23 @@
+{
+ "schemaVersion": 1,
+ "id": "obj_95ef7e9d8645",
+ "name": "Spray booth",
+ "type": "Workshop",
+ "spaces": [
+  "Workshop"
+ ],
+ "size": [
+  4.6,
+  3.25,
+  7.1
+ ],
+ "slots": [
+  "Floor",
+  "Panel",
+  "Glass",
+  "Frame",
+  "Light"
+ ],
+ "createdAt": "2026-12-26T07:23:42.729Z",
+ "updatedAt": "2026-12-26T07:23:42.729Z"
+}

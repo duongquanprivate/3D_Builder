@@ -1,0 +1,23 @@
+{
+ "schemaVersion": 1,
+ "id": "obj_89344ceef015",
+ "name": "Electrical cabinet",
+ "type": "Facility",
+ "spaces": [
+  "Workshop",
+  "Outdoor"
+ ],
+ "size": [
+  0.84,
+  2,
+  0.448
+ ],
+ "slots": [
+  "Body",
+  "Gap",
+  "Handle",
+  "Warn"
+ ],
+ "createdAt": "2026-12-26T07:24:09.796Z",
+ "updatedAt": "2026-12-26T07:24:09.796Z"
+}

@@ -1,0 +1,22 @@
+{
+ "schemaVersion": 1,
+ "id": "obj_050194fd6efa",
+ "name": "Barrier gate",
+ "type": "Facility",
+ "spaces": [
+  "Outdoor"
+ ],
+ "size": [
+  3.92,
+  1.04,
+  0.32
+ ],
+ "slots": [
+  "Housing",
+  "Dark",
+  "Red",
+  "White"
+ ],
+ "createdAt": "2026-12-26T07:24:17.854Z",
+ "updatedAt": "2026-12-26T07:24:17.854Z"
+}

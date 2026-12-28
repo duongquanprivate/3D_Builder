@@ -1,0 +1,22 @@
+{
+ "schemaVersion": 1,
+ "id": "obj_e8a903d1bb22",
+ "name": "Sliding gate",
+ "type": "Fencing",
+ "spaces": [
+  "Entrance",
+  "Outdoor"
+ ],
+ "size": [
+  6.4,
+  1.9,
+  0.22
+ ],
+ "slots": [
+  "Frame",
+  "Panel",
+  "Rail"
+ ],
+ "createdAt": "2026-12-26T08:01:39.873Z",
+ "updatedAt": "2026-12-26T08:01:39.873Z"
+}

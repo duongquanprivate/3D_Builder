@@ -1,0 +1,22 @@
+{
+ "schemaVersion": 1,
+ "id": "obj_21a15c6c5c7c",
+ "name": "Bollard",
+ "type": "Street furniture",
+ "spaces": [
+  "Outdoor",
+  "Entrance",
+  "Parking lot"
+ ],
+ "size": [
+  0.156,
+  0.945,
+  0.156
+ ],
+ "slots": [
+  "Steel",
+  "Band"
+ ],
+ "createdAt": "2026-12-26T08:01:21.837Z",
+ "updatedAt": "2026-12-26T08:01:21.837Z"
+}

@@ -1,0 +1,1 @@
+{"parts":[{"id":"p_acg2l","name":"Hedge","shape":"box","params":{"w":2,"h":1.1,"d":0.7,"bevel":0.12},"position":[0,0.55,0],"rotation":[0,0,0],"scale":[1,1,1],"material":"Leaves"}],"materials":{"Leaves":{"color":"#356b33","material":"matte"}}}

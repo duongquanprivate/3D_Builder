@@ -1,0 +1,23 @@
+{
+ "schemaVersion": 1,
+ "id": "obj_ef1897a702fd",
+ "name": "Pylon sign",
+ "type": "Signage",
+ "spaces": [
+  "Entrance",
+  "Outdoor"
+ ],
+ "size": [
+  2.8,
+  9.4,
+  0.8
+ ],
+ "slots": [
+  "Base",
+  "Pillar",
+  "Face",
+  "Red"
+ ],
+ "createdAt": "2026-12-26T08:01:32.785Z",
+ "updatedAt": "2026-12-26T08:01:32.785Z"
+}

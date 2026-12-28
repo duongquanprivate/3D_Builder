@@ -1,0 +1,22 @@
+{
+ "schemaVersion": 1,
+ "id": "obj_e2a05b72a5b6",
+ "name": "Oil drum",
+ "type": "Parts & storage",
+ "spaces": [
+  "Parts warehouse",
+  "Workshop"
+ ],
+ "size": [
+  0.608,
+  0.92,
+  0.608
+ ],
+ "slots": [
+  "Drum",
+  "Steel",
+  "Cap"
+ ],
+ "createdAt": "2026-12-26T07:24:08.605Z",
+ "updatedAt": "2026-12-26T07:24:08.605Z"
+}

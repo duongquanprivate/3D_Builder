@@ -1,0 +1,22 @@
+{
+ "schemaVersion": 1,
+ "id": "obj_dc1b493404d1",
+ "name": "Roller tool cabinet",
+ "type": "Workshop",
+ "spaces": [
+  "Workshop"
+ ],
+ "size": [
+  0.78,
+  0.94,
+  0.52
+ ],
+ "slots": [
+  "Body",
+  "Top",
+  "Gap",
+  "Handle"
+ ],
+ "createdAt": "2026-12-26T07:24:00.365Z",
+ "updatedAt": "2026-12-26T07:24:00.365Z"
+}

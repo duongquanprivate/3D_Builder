@@ -1,0 +1,20 @@
+{
+ "schemaVersion": 1,
+ "id": "obj_dac7a09a7f60",
+ "name": "Fence panel",
+ "type": "Fencing",
+ "spaces": [
+  "Outdoor"
+ ],
+ "size": [
+  5,
+  1.9,
+  0.06
+ ],
+ "slots": [
+  "Frame",
+  "Panel"
+ ],
+ "createdAt": "2026-12-26T08:01:38.638Z",
+ "updatedAt": "2026-12-26T08:01:38.638Z"
+}

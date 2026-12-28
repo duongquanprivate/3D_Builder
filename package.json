@@ -1,0 +1,48 @@
+{
+  "name": "3d-builder",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -n server,web -c blue,green \"npm:dev:server\" \"npm:dev:web\"",
+    "dev:server": "tsx watch server/index.ts",
+    "dev:web": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "import:molteni": "tsx scripts/import-molteni.ts",
+    "migrate:collections": "tsx scripts/migrate-collections.ts",
+    "check:model": "tsx scripts/check-model.ts",
+    "check:detail": "tsx scripts/check-model-detail.ts",
+    "check:fixes": "tsx scripts/check-model-fixes.ts",
+    "check:cushion": "tsx scripts/check-cushion.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "fflate": "^0.8.4",
+    "multer": "^2.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.188.0",
+    "three-bvh-csg": "^0.0.19",
+    "three-gpu-pathtracer": "^0.0.23",
+    "three-mesh-bvh": "^0.10.1",
+    "zustand": "^5.1.1"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/multer": "^2.3.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.188.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "concurrently": "^10.1.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}

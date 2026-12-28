@@ -1,0 +1,21 @@
+{
+ "schemaVersion": 1,
+ "id": "obj_58dee3d03c2f",
+ "name": "Shrub",
+ "type": "Trees & plants",
+ "spaces": [
+  "Outdoor"
+ ],
+ "size": [
+  1.56,
+  1.07,
+  1.18
+ ],
+ "slots": [
+  "Leaves",
+  "Leaves light",
+  "Flowers"
+ ],
+ "createdAt": "2026-12-26T08:01:15.066Z",
+ "updatedAt": "2026-12-26T08:01:15.066Z"
+}

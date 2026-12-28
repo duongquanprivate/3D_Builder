@@ -1,0 +1,22 @@
+{
+ "schemaVersion": 1,
+ "id": "obj_30d33f981e26",
+ "name": "Tire changer",
+ "type": "Workshop",
+ "spaces": [
+  "Workshop"
+ ],
+ "size": [
+  1.125,
+  1.57,
+  0.985
+ ],
+ "slots": [
+  "Body",
+  "Steel",
+  "Dark",
+  "Accent"
+ ],
+ "createdAt": "2026-12-26T07:23:59.154Z",
+ "updatedAt": "2026-12-26T07:23:59.154Z"
+}

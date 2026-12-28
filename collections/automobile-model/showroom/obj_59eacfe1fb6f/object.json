@@ -1,0 +1,23 @@
+{
+ "schemaVersion": 1,
+ "id": "obj_59eacfe1fb6f",
+ "name": "Service advisor desk",
+ "type": "Showroom",
+ "spaces": [
+  "Service reception",
+  "Showroom"
+ ],
+ "size": [
+  1.4,
+  1.22,
+  0.71
+ ],
+ "slots": [
+  "Top",
+  "Frame",
+  "Divider",
+  "Screen"
+ ],
+ "createdAt": "2026-12-26T07:23:28.913Z",
+ "updatedAt": "2026-12-26T07:23:28.913Z"
+}

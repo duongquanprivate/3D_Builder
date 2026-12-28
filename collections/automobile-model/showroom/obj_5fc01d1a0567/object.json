@@ -1,0 +1,21 @@
+{
+ "schemaVersion": 1,
+ "id": "obj_5fc01d1a0567",
+ "name": "Car display platform",
+ "type": "Showroom",
+ "spaces": [
+  "Showroom"
+ ],
+ "size": [
+  5.62,
+  0.15,
+  2.82
+ ],
+ "slots": [
+  "Base",
+  "Glow",
+  "Platform"
+ ],
+ "createdAt": "2026-12-26T07:23:26.479Z",
+ "updatedAt": "2026-12-26T07:23:26.479Z"
+}

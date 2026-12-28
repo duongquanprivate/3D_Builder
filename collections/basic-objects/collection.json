@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "basic-objects",
+  "name": "Basic Object Collection",
+  "editable": true,
+  "spaces": [
+    "Living room",
+    "Bedroom",
+    "Kitchen & dining",
+    "Bathroom",
+    "Office"
+  ],
+  "types": [
+    "Furniture",
+    "Seating",
+    "Tables",
+    "Storage",
+    "Lighting",
+    "Decor",
+    "Kitchen",
+    "Bathroom",
+    "Architecture",
+    "Other"
+  ]
+}

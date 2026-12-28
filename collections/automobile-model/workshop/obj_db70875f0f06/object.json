@@ -1,0 +1,23 @@
+{
+ "schemaVersion": 1,
+ "id": "obj_db70875f0f06",
+ "name": "Wheel balancer",
+ "type": "Workshop",
+ "spaces": [
+  "Workshop"
+ ],
+ "size": [
+  0.8,
+  1.62,
+  1.075
+ ],
+ "slots": [
+  "Body",
+  "Accent",
+  "Dark",
+  "Steel",
+  "Screen"
+ ],
+ "createdAt": "2026-12-26T07:23:57.984Z",
+ "updatedAt": "2026-12-26T07:23:57.984Z"
+}

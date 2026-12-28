@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "landscape",
+  "name": "Landscape",
+  "description": "Trees, street furniture, site lighting, signs, fences and gates.",
+  "editable": true,
+  "spaces": [
+    "Outdoor",
+    "Parking lot",
+    "Entrance"
+  ],
+  "types": [
+    "Trees & plants",
+    "Street furniture",
+    "Site lighting",
+    "Signage",
+    "Fencing"
+  ]
+}

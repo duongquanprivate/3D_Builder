@@ -1,0 +1,22 @@
+{
+ "schemaVersion": 1,
+ "id": "obj_6eee0d759618",
+ "name": "Shade tree",
+ "type": "Trees & plants",
+ "spaces": [
+  "Outdoor",
+  "Parking lot"
+ ],
+ "size": [
+  6,
+  7.4,
+  4.6
+ ],
+ "slots": [
+  "Bark",
+  "Leaves",
+  "Leaves light"
+ ],
+ "createdAt": "2026-12-26T08:01:11.608Z",
+ "updatedAt": "2026-12-26T08:01:11.608Z"
+}

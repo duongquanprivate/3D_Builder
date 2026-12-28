@@ -1,0 +1,23 @@
+{
+ "schemaVersion": 1,
+ "id": "obj_5e6e83304966",
+ "name": "Pressure washer station",
+ "type": "Workshop",
+ "spaces": [
+  "Workshop",
+  "Outdoor"
+ ],
+ "size": [
+  0.69,
+  1.3,
+  0.405
+ ],
+ "slots": [
+  "Body",
+  "Dark",
+  "Hose",
+  "Steel"
+ ],
+ "createdAt": "2026-12-26T07:23:41.415Z",
+ "updatedAt": "2026-12-26T07:23:41.415Z"
+}

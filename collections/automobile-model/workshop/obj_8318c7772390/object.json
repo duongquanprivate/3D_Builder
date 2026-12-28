@@ -1,0 +1,22 @@
+{
+ "schemaVersion": 1,
+ "id": "obj_8318c7772390",
+ "name": "Frame straightener",
+ "type": "Workshop",
+ "spaces": [
+  "Workshop"
+ ],
+ "size": [
+  2.11,
+  1.9,
+  5.2
+ ],
+ "slots": [
+  "Rail",
+  "Tower",
+  "Steel",
+  "Clamp"
+ ],
+ "createdAt": "2026-12-26T07:23:36.977Z",
+ "updatedAt": "2026-12-26T07:23:36.977Z"
+}

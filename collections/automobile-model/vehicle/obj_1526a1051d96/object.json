@@ -1,0 +1,26 @@
+{
+ "schemaVersion": 1,
+ "id": "obj_1526a1051d96",
+ "name": "SUV",
+ "type": "Vehicle",
+ "spaces": [
+  "Showroom",
+  "Outdoor"
+ ],
+ "size": [
+  2.14,
+  1.84,
+  4.92
+ ],
+ "slots": [
+  "Trim",
+  "Paint",
+  "Glass",
+  "Head light",
+  "Tail light",
+  "Tire",
+  "Rim"
+ ],
+ "createdAt": "2026-12-26T07:23:11.113Z",
+ "updatedAt": "2026-12-26T07:23:11.113Z"
+}

@@ -1,0 +1,22 @@
+{
+ "schemaVersion": 1,
+ "id": "obj_af754312d8c8",
+ "name": "Parking sign",
+ "type": "Signage",
+ "spaces": [
+  "Parking lot",
+  "Entrance"
+ ],
+ "size": [
+  0.6,
+  2.3,
+  0.085
+ ],
+ "slots": [
+  "Pole",
+  "Blue",
+  "White"
+ ],
+ "createdAt": "2026-12-26T08:01:34.049Z",
+ "updatedAt": "2026-12-26T08:01:34.049Z"
+}

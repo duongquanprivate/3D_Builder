@@ -1,0 +1,19 @@
+{
+ "schemaVersion": 1,
+ "id": "obj_e0781c123b4e",
+ "name": "Hedge",
+ "type": "Trees & plants",
+ "spaces": [
+  "Outdoor"
+ ],
+ "size": [
+  2,
+  1.1,
+  0.7
+ ],
+ "slots": [
+  "Leaves"
+ ],
+ "createdAt": "2026-12-26T08:01:16.373Z",
+ "updatedAt": "2026-12-26T08:01:16.373Z"
+}

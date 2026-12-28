@@ -1,0 +1,22 @@
+{
+ "schemaVersion": 1,
+ "id": "obj_580f3d81d580",
+ "name": "Trash bin",
+ "type": "Street furniture",
+ "spaces": [
+  "Outdoor",
+  "Entrance"
+ ],
+ "size": [
+  0.54,
+  0.94,
+  0.54
+ ],
+ "slots": [
+  "Body",
+  "Band",
+  "Lid"
+ ],
+ "createdAt": "2026-12-26T08:01:20.543Z",
+ "updatedAt": "2026-12-26T08:01:20.543Z"
+}

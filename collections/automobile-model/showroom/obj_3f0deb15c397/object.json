@@ -1,0 +1,23 @@
+{
+ "schemaVersion": 1,
+ "id": "obj_3f0deb15c397",
+ "name": "Reception counter",
+ "type": "Showroom",
+ "spaces": [
+  "Showroom",
+  "Service reception"
+ ],
+ "size": [
+  2.7,
+  1.05,
+  0.78
+ ],
+ "slots": [
+  "Front",
+  "Top",
+  "Accent",
+  "Shelf"
+ ],
+ "createdAt": "2026-12-26T07:23:27.646Z",
+ "updatedAt": "2026-12-26T07:23:27.646Z"
+}

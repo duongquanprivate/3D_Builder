@@ -1,0 +1,23 @@
+{
+ "schemaVersion": 1,
+ "id": "obj_39f610f18a0d",
+ "name": "Planter box",
+ "type": "Trees & plants",
+ "spaces": [
+  "Outdoor",
+  "Entrance"
+ ],
+ "size": [
+  1.24,
+  1.14,
+  0.68
+ ],
+ "slots": [
+  "Concrete",
+  "Soil",
+  "Leaves",
+  "Flowers"
+ ],
+ "createdAt": "2026-12-26T08:01:17.870Z",
+ "updatedAt": "2026-12-26T08:01:17.870Z"
+}

@@ -1,0 +1,21 @@
+{
+ "schemaVersion": 1,
+ "id": "obj_ba3b36f6b001",
+ "name": "Round tree",
+ "type": "Trees & plants",
+ "spaces": [
+  "Outdoor",
+  "Entrance"
+ ],
+ "size": [
+  2.2,
+  3.7,
+  2.2
+ ],
+ "slots": [
+  "Bark",
+  "Leaves"
+ ],
+ "createdAt": "2026-12-26T08:01:12.772Z",
+ "updatedAt": "2026-12-26T08:01:12.772Z"
+}

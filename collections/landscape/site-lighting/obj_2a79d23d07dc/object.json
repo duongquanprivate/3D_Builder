@@ -1,0 +1,22 @@
+{
+ "schemaVersion": 1,
+ "id": "obj_2a79d23d07dc",
+ "name": "Street light",
+ "type": "Site lighting",
+ "spaces": [
+  "Outdoor",
+  "Entrance"
+ ],
+ "size": [
+  1.625,
+  7,
+  0.4
+ ],
+ "slots": [
+  "Base",
+  "Pole",
+  "Lamp"
+ ],
+ "createdAt": "2026-12-26T08:01:29.085Z",
+ "updatedAt": "2026-12-26T08:01:29.085Z"
+}

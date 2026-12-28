@@ -1,0 +1,23 @@
+{
+ "schemaVersion": 1,
+ "id": "obj_19ed66706bdf",
+ "name": "Guard booth",
+ "type": "Facility",
+ "spaces": [
+  "Outdoor"
+ ],
+ "size": [
+  1.9,
+  2.54,
+  1.9
+ ],
+ "slots": [
+  "Floor",
+  "Wall",
+  "Glass",
+  "Frame",
+  "Roof"
+ ],
+ "createdAt": "2026-12-26T07:24:16.683Z",
+ "updatedAt": "2026-12-26T07:24:16.683Z"
+}

@@ -1,0 +1,21 @@
+{
+ "schemaVersion": 1,
+ "id": "obj_8fb18ee559e8",
+ "name": "Waste container",
+ "type": "Facility",
+ "spaces": [
+  "Outdoor",
+  "Workshop"
+ ],
+ "size": [
+  1.5,
+  1.05,
+  1.28
+ ],
+ "slots": [
+  "Body",
+  "Rim"
+ ],
+ "createdAt": "2026-12-26T07:25:29.462Z",
+ "updatedAt": "2026-12-26T07:25:29.462Z"
+}

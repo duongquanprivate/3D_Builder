@@ -1,0 +1,22 @@
+{
+ "schemaVersion": 1,
+ "id": "obj_58b4a27e8414",
+ "name": "Flagpole",
+ "type": "Street furniture",
+ "spaces": [
+  "Outdoor",
+  "Entrance"
+ ],
+ "size": [
+  1.73,
+  8.13,
+  0.4
+ ],
+ "slots": [
+  "Base",
+  "Pole",
+  "Flag"
+ ],
+ "createdAt": "2026-12-26T08:01:27.875Z",
+ "updatedAt": "2026-12-26T08:01:27.875Z"
+}

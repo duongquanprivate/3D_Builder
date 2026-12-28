@@ -1,0 +1,21 @@
+{
+ "schemaVersion": 1,
+ "id": "obj_1006816f44a3",
+ "name": "Park bench",
+ "type": "Street furniture",
+ "spaces": [
+  "Outdoor",
+  "Entrance"
+ ],
+ "size": [
+  1.8,
+  0.912,
+  0.562
+ ],
+ "slots": [
+  "Wood",
+  "Steel"
+ ],
+ "createdAt": "2026-12-26T08:01:19.167Z",
+ "updatedAt": "2026-12-26T08:01:19.167Z"
+}

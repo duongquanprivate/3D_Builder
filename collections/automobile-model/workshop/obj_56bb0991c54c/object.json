@@ -1,0 +1,22 @@
+{
+ "schemaVersion": 1,
+ "id": "obj_56bb0991c54c",
+ "name": "Two-post lift",
+ "type": "Workshop",
+ "spaces": [
+  "Workshop"
+ ],
+ "size": [
+  3.7,
+  2.77,
+  0.8
+ ],
+ "slots": [
+  "Steel",
+  "Column",
+  "Carriage",
+  "Rubber"
+ ],
+ "createdAt": "2026-12-26T07:23:34.543Z",
+ "updatedAt": "2026-12-26T07:23:34.543Z"
+}

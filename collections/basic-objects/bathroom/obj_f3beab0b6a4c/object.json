@@ -1,0 +1,21 @@
+{
+ "schemaVersion": 1,
+ "id": "obj_f3beab0b6a4c",
+ "name": "Wash basin",
+ "type": "Bathroom",
+ "spaces": [
+  "Bathroom"
+ ],
+ "size": [
+  0.55,
+  1.065,
+  0.42
+ ],
+ "slots": [
+  "Ceramic",
+  "Inner",
+  "Chrome"
+ ],
+ "createdAt": "2026-12-26T07:24:24.775Z",
+ "updatedAt": "2026-12-26T07:24:24.775Z"
+}

@@ -1,0 +1,26 @@
+{
+ "schemaVersion": 1,
+ "id": "obj_c1de15bd5c18",
+ "name": "Sedan",
+ "type": "Vehicle",
+ "spaces": [
+  "Showroom",
+  "Outdoor"
+ ],
+ "size": [
+  2.08,
+  1.47,
+  4.82
+ ],
+ "slots": [
+  "Trim",
+  "Paint",
+  "Glass",
+  "Head light",
+  "Tail light",
+  "Tire",
+  "Rim"
+ ],
+ "createdAt": "2026-12-26T07:23:09.662Z",
+ "updatedAt": "2026-12-26T07:23:09.662Z"
+}

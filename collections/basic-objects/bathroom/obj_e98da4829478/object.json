@@ -1,0 +1,20 @@
+{
+ "schemaVersion": 1,
+ "id": "obj_e98da4829478",
+ "name": "Toilet",
+ "type": "Bathroom",
+ "spaces": [
+  "Bathroom"
+ ],
+ "size": [
+  0.4,
+  0.77,
+  0.735
+ ],
+ "slots": [
+  "Ceramic",
+  "Button"
+ ],
+ "createdAt": "2026-12-26T07:24:23.566Z",
+ "updatedAt": "2026-12-26T07:24:23.566Z"
+}
