@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "id": "builder.cabinet-showcase",
+  "name": "Nội thất tủ nâng cao",
+  "version": "1.0.0",
+  "description": "Giá rượu, giá túi xách, cánh kính chia ô và hai bố cục khoang mới cho Cabinet Mode. Viết hoàn toàn bằng dữ liệu, không chạy mã.",
+  "author": "Builder",
+  "license": "MIT",
+  "api": 1,
+  "permissions": [],
+  "contributes": {
+    "cabinet": {
+      "interiors": [
+        {
+          "id": "wine-rack",
+          "label": "Giá rượu",
+          "icon": "🍷",
+          "group": "Rượu và túi",
+          "hint": "Giá rượu nằm ngang, chỉnh được số hàng và số chai mỗi hàng",
+          "height": 0.5,
+          "heightRange": [0.2, 1.4],
+          "params": [
+            { "id": "rows", "label": "Số hàng", "default": 3, "min": 1, "max": 8, "step": 1, "unit": "count" },
+            { "id": "cols", "label": "Chai mỗi hàng", "default": 4, "min": 1, "max": 9, "step": 1, "unit": "count" }
+          ],
+          "parts": [
+            { "t": "box", "p": ["x", "y - h / 2 + 0.006 + i * (h - 0.012) / rows", "z"], "s": ["cw - 0.02", 0.012, "depth - 0.04"], "c": "wood", "repeat": { "var": "i", "count": "rows" }, "board": "Thanh giá rượu {i}" },
+            { "t": "cyl", "p": ["x - cw / 2 + (k % cols + 0.5) * cw / cols", "y - h / 2 + 0.06 + floor(k / cols) * (h - 0.012) / rows", "z"], "s": [0.035, "depth - 0.08", 0.035], "r": ["pi / 2", 0, 0], "c": "green", "repeat": { "var": "k", "count": "rows * cols" } }
+          ]
+        },
+        {
+          "id": "bag-shelf",
+          "label": "Giá túi xách",
+          "icon": "👜",
+          "group": "Rượu và túi",
+          "hint": "Đợt có vách chia để dựng túi xách",
+          "height": 0.35,
+          "heightRange": [0.2, 0.7],
+          "params": [{ "id": "bags", "label": "Số túi", "default": 3, "min": 1, "max": 6, "step": 1, "unit": "count" }],
+          "parts": [
+            { "t": "box", "p": ["x", "y - h / 2", "z"], "s": ["cw - 0.004", 0.018, "depth"], "c": "main", "board": "Đợt túi xách" },
+            { "t": "box", "p": ["x - cw / 2 + i * cw / bags", "y", "z"], "s": [0.006, "h - 0.02", "depth * 0.9"], "c": "accent", "repeat": { "var": "i", "count": "bags + 1" }, "fine": true }
+          ]
+        }
+      ],
+      "doorPanels": [
+        {
+          "id": "muntin",
+          "label": "Kính chia ô",
+          "hint": "Cánh khung gỗ, kính trong chia ô bằng nan mảnh",
+          "sheet": "glass",
+          "swatch": { "color": "#cfe6f3", "stripes": "grid", "stripe": "#8a6644" },
+          "params": [
+            { "id": "cols", "label": "Số cột", "default": 3, "min": 1, "max": 6, "step": 1, "unit": "count" },
+            { "id": "rows", "label": "Số hàng", "default": 4, "min": 1, "max": 8, "step": 1, "unit": "count" }
+          ],
+          "parts": [
+            { "t": "box", "p": [0, 0, 0], "s": ["W - 0.01", "H - 0.01", "t * 0.3"], "c": "glass" },
+            { "t": "box", "p": [0, "H / 2 - 0.02", 0], "s": ["W", 0.04, "t"], "c": "wood" },
+            { "t": "box", "p": [0, "-H / 2 + 0.02", 0], "s": ["W", 0.04, "t"], "c": "wood" },
+            { "t": "box", "p": ["-W / 2 + 0.02", 0, 0], "s": [0.04, "H - 0.08", "t"], "c": "wood" },
+            { "t": "box", "p": ["W / 2 - 0.02", 0, 0], "s": [0.04, "H - 0.08", "t"], "c": "wood" },
+            { "t": "box", "p": ["-W / 2 + i * W / cols", 0, 0], "s": [0.014, "H - 0.08", "t * 0.7"], "c": "wood", "repeat": { "var": "i", "count": "cols" } },
+            { "t": "box", "p": [0, "-H / 2 + j * (H - 0.08) / rows + 0.04", 0], "s": ["W - 0.08", 0.014, "t * 0.7"], "c": "wood", "repeat": { "var": "j", "count": "rows" } }
+          ]
+        }
+      ],
+      "functions": [
+        {
+          "id": "wine-pantry",
+          "label": "Hầm rượu",
+          "hint": "Một giá rượu cao hết khoang",
+          "group": "kitchen",
+          "interiors": [{ "type": "@wine-rack", "at": "innerH / 2", "height": "innerH - 0.08", "params": { "rows": 5, "cols": 4 } }]
+        },
+        {
+          "id": "bag-closet",
+          "label": "Tủ túi xách",
+          "hint": "Ba tầng giá túi xách",
+          "group": "wardrobe",
+          "interiors": [
+            { "type": "@bag-shelf", "at": 0.25 },
+            { "type": "@bag-shelf", "at": 0.7 },
+            { "type": "@bag-shelf", "at": "innerH - 0.3" }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,21 +1,23 @@
 import type { Interior, InteriorType } from '../shared/schema'
+import { getKits } from './extensions/kits'
 /**
  * What can be dropped into a bay. Several entries share one interior type and differ by variant:
  * a jewelry tray, a watch drawer and a sock drawer are all drawers with a different insert.
  */
 export type AddKind =
+  | `x:${string}`
   | 'shelf' | 'glass' | 'divider' | 'desk' | 'mirror'
   | 'rod' | 'pants' | 'tie' | 'valet' | 'hook' | 'shoe' | 'hamper' | 'safe'
   | 'drawer' | 'drawer-ext' | 'basket' | 'drawer-socks' | 'drawer-jewelry' | 'drawer-watch'
   | 'drawer-cutlery' | 'drawer-plates' | 'bottle' | 'carousel' | 'bin' | 'app-oven' | 'app-micro' | 'app-dish'
-export type ItemGroup = 'Chung' | 'Quần áo' | 'Ngăn kéo' | 'Trang sức' | 'Bếp'
+export type ItemGroup = 'Chung' | 'Quần áo' | 'Ngăn kéo' | 'Trang sức' | 'Bếp' | (string & {})
 export interface AddSpec {
   kind: AddKind; label: string; icon: string; hint: string; group: ItemGroup
   /** Interior type; `shelf` is not an interior (shelves live in their own list). */
   type?: InteriorType
   external?: boolean; variant?: string; height?: number; depth?: number
 }
-export const ITEMS: AddSpec[] = [
+export const BUILTIN_ITEMS: AddSpec[] = [
   { kind: 'shelf', label: 'Đợt kệ', icon: '▤', hint: 'Tấm ván ngang', group: 'Chung' },
   { kind: 'glass', label: 'Đợt kính', icon: '◇', hint: 'Đợt kính 8 mm để trưng bày', group: 'Chung', type: 'glass' },
   { kind: 'divider', label: 'Vách đứng', icon: '▯', hint: 'Vách chia nhỏ trong khoang', group: 'Chung', type: 'divider' },
@@ -44,8 +46,14 @@ export const ITEMS: AddSpec[] = [
   { kind: 'app-micro', label: 'Lò vi sóng', icon: '▢', hint: 'Hốc lò vi sóng âm tủ', group: 'Bếp', type: 'appliance', variant: 'microwave', height: 0.38 },
   { kind: 'app-dish', label: 'Máy rửa chén', icon: '▤', hint: 'Hốc máy rửa chén âm tủ', group: 'Bếp', type: 'appliance', variant: 'dishwasher', height: 0.8 },
 ]
-export const ITEM_GROUPS: ItemGroup[] = ['Chung', 'Quần áo', 'Ngăn kéo', 'Trang sức', 'Bếp']
-export const itemSpec = (kind: AddKind) => ITEMS.find((i) => i.kind === kind)!
+export const BUILTIN_GROUPS: ItemGroup[] = ['Chung', 'Quần áo', 'Ngăn kéo', 'Trang sức', 'Bếp']
+/** Built-in items, then the ones extensions add (each in its own group, "Tiện ích" when the kit names none). */
+export function allItems(): AddSpec[] {
+  const ext = [...getKits().interiors.values()].map((k): AddSpec => ({ kind: k.key as AddKind, label: k.label, icon: k.icon ?? '◆', hint: k.hint ?? k.label, group: k.group ?? 'Tiện ích', type: k.key as InteriorType, height: k.height }))
+  return [...BUILTIN_ITEMS, ...ext]
+}
+export const itemGroups = (): ItemGroup[] => [...new Set<ItemGroup>([...BUILTIN_GROUPS, ...allItems().map((i) => i.group)])]
+export const itemSpec = (kind: AddKind) => allItems().find((i) => i.kind === kind) ?? BUILTIN_ITEMS[0]
 /** Name of an interior item as people say it. */
 export function interiorName(v: Interior): string {
   if (v.type === 'drawer') {
@@ -54,6 +62,9 @@ export function interiorName(v: Interior): string {
     return tag ? `${base} ${tag}` : base
   }
   if (v.type === 'appliance') return v.variant === 'microwave' ? 'Lò vi sóng' : v.variant === 'dishwasher' ? 'Máy rửa chén' : 'Lò nướng'
+  const kit = getKits().interiors.get(v.type)
+  if (kit) return kit.label
+  if (v.type.startsWith('x:')) return 'Mục của tiện ích đã gỡ'
   const names: Record<string, string> = {
     rod: 'Thanh treo', basket: 'Rổ kéo', pants: 'Giá quần kéo', shoe: 'Giá giày', divider: 'Vách đứng', desk: 'Mặt bàn', mirror: 'Gương',
     tie: 'Giá cà vạt', valet: 'Thanh valet', hook: 'Thanh móc', safe: 'Két sắt', glass: 'Đợt kính', hamper: 'Rổ đồ giặt', bottle: 'Kéo chai lọ', carousel: 'Kệ xoay', bin: 'Thùng rác âm',
@@ -61,6 +72,12 @@ export function interiorName(v: Interior): string {
   return names[v.type] ?? v.type
 }
 /** Types whose `height` the user can set, with the allowed range in mm. */
-export const SIZED: Partial<Record<InteriorType, [number, number]>> = {
+const SIZED_BUILTIN: Partial<Record<string, [number, number]>> = {
   drawer: [50, 600], basket: [80, 600], divider: [100, 2000], mirror: [200, 2000], safe: [150, 600], hamper: [200, 700], bottle: [250, 1800], carousel: [300, 1000], bin: [200, 600], appliance: [200, 1000],
+}
+/** Height range (mm) the user may give an item, or undefined when its height is fixed. */
+export function sizedRange(type: InteriorType): [number, number] | undefined {
+  const kit = getKits().interiors.get(type)
+  if (kit) return kit.heightRange ? [Math.round(kit.heightRange[0] * 1000), Math.round(kit.heightRange[1] * 1000)] : undefined
+  return SIZED_BUILTIN[type]
 }

@@ -3,6 +3,7 @@ import { useStore } from './store'
 import { viewportApi } from './Viewport'
 import { activeReferences, refLabel, sceneDetails } from './references'
 import { planRenderRefs, useIllustrations } from './illustrations'
+import { useExtensions } from './extensions/store'
 
 export const RENDER_SIZES = [
   { label: 'Landscape 3:2', value: '1536x1024' },
@@ -34,6 +35,19 @@ export async function runAiRender(
   return { image: r.image, refs: refs.map((x) => x.label) }
 }
 
+/**
+ * Renders with a provider an extension added. The extension gets the captured view and the style text and returns a picture,
+ * which is saved to the media library like any other render.
+ */
+export async function runProviderRender(ext: string, provider: string, style: string, size: string, quality: string): Promise<{ image: string }> {
+  const [w, h] = size.split('x').map(Number)
+  const shot = await fitImage(await viewportApi.capture(), w, h)
+  const r = await useExtensions.getState().runProvider(ext, provider, { image: shot, prompt: style, size, width: w, height: h, quality })
+  const [{ width, height }, thumb] = await Promise.all([imageSize(r.image), makeThumb(r.image)])
+  const item = await api.addMedia(r.image, { kind: 'ai', width, height, ...renderMeta() }, thumb)
+  useStore.getState().upsertMedia(item)
+  return { image: r.image }
+}
 /** Camera and pinned view of the current shot, saved with each render. */
 function renderMeta() {
   const st = useStore.getState()

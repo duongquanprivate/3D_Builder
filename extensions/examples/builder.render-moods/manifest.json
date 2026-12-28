@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "builder.render-moods",
+  "name": "Phong cách render",
+  "version": "1.0.0",
+  "description": "Sáu phong cách ánh sáng và không khí cho ảnh render AI, cùng công cụ render Bút chì chạy ngay trong máy bạn (không gửi ảnh đi đâu).",
+  "author": "Builder",
+  "license": "MIT",
+  "api": 1,
+  "permissions": ["render"],
+  "main": "main.js",
+  "contributes": {
+    "renderStyles": [
+      { "id": "nordic-day", "label": "Ban ngày Bắc Âu", "prompt": "bright Scandinavian daylight, soft white walls, pale oak, linen textures, calm and airy, natural shadows" },
+      { "id": "warm-evening", "label": "Chiều tối ấm", "prompt": "warm evening light through the window, 2700K lamps, honey wood, soft shadows, cozy and quiet mood" },
+      { "id": "minimal-showroom", "label": "Showroom tối giản", "prompt": "minimal showroom, clean white cyclorama, soft studio light, crisp product edges, no clutter" },
+      { "id": "magazine", "label": "Ảnh tạp chí nội thất", "prompt": "interior design magazine photograph, 35mm lens, balanced exposure, styled decor, subtle depth of field, natural color grading" },
+      { "id": "moody-dark", "label": "Tối sang trọng", "prompt": "moody dark interior, walnut and brass, low key lighting with warm pools of light, rich contrast, luxury hotel feel" },
+      { "id": "morning-kitchen", "label": "Bếp buổi sáng", "prompt": "fresh morning kitchen, cool daylight on the worktop, stone surface reflections, steel fittings, clean and tidy" }
+    ],
+    "renderProviders": [
+      { "id": "pencil", "label": "Bút chì (trong máy)", "description": "Biến ảnh khung nhìn thành bản vẽ chì: nét viền và nét đan chéo ở vùng tối." }
+    ]
+  }
+}

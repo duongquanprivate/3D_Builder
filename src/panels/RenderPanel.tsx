@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../store'
 import { download } from '../api'
-import { RENDER_SIZES as SIZES, runAiRender, saveViewToLibrary } from '../render'
+import { RENDER_SIZES as SIZES, runAiRender, runProviderRender, saveViewToLibrary } from '../render'
+import { useExtensions } from '../extensions/store'
 import { QUALITY, type RenderQuality } from '../store'
 import { SunControls } from './SunControls'
 import { Help, Row, SelectField } from './ui'
@@ -250,6 +251,9 @@ export function RenderPanel() {
   const [tab, setTab] = useState<'studio' | 'ai'>('studio')
 
   const [style, setStyle] = useState('')
+  const styles = useExtensions((s) => s.renderStyles)
+  const providers = useExtensions((s) => s.providers)
+  const [provider, setProvider] = useState('')
   const size = useStore((s) => s.renderSize)
   const setSize = useStore((s) => s.setRenderSize)
   const [quality, setQuality] = useState('high')
@@ -291,7 +295,9 @@ export function RenderPanel() {
     setBusy(true)
     setError('')
     try {
-      await runAiRender(style, size, quality, useRefs, detailed)
+      const p = providers.find((x) => x.ext + ':' + x.id === provider)
+      if (p) await runProviderRender(p.ext, p.id, style, size, quality)
+      else await runAiRender(style, size, quality, useRefs, detailed)
     } catch (e: any) {
       setError(e.message)
     } finally {
@@ -380,6 +386,19 @@ export function RenderPanel() {
         </div>
         <div className="composer">
           <textarea rows={2} value={style} onChange={(e) => setStyle(e.target.value)} placeholder="Describe the mood: warm evening light, oak floor, linen sofa…" />
+          {styles.length > 0 && (
+            <div className="ext-style-row" role="group" aria-label="Phong cách từ tiện ích">
+              {styles.map((st) => <button key={st.ext + ':' + st.id} className="ghost small-btn" title={st.prompt + ' · ' + st.extName} onClick={() => { setStyle(st.prompt); if (st.size) setSize(st.size); if (st.quality) setQuality(st.quality) }}>{st.label}</button>)}
+            </div>
+          )}
+          {providers.length > 0 && (
+            <label className="ext-provider"><span>Công cụ render</span>
+              <select value={provider} onChange={(e) => setProvider(e.target.value)} aria-label="Công cụ render">
+                <option value="">Mặc định (AI)</option>
+                {providers.map((p) => <option key={p.ext + ':' + p.id} value={p.ext + ':' + p.id}>{p.label} · {p.extName}</option>)}
+              </select>
+            </label>
+          )}
           <div className="ratio-row" role="radiogroup" aria-label="Aspect ratio">
             {SIZES.map((sz) => {
               const r = ratioOf(sz.value)

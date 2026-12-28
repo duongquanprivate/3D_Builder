@@ -64,3 +64,6 @@ other websites from reaching it. There is no login, so any program on your machi
 ## Right-click menus
 
 Right-click works in the whole app and acts on what is under the cursor (it is selected first). In the 3D view: an object, a group or empty space; in Build: a wall or room outline. In the lists: objects, groups, rooms, library cards, projects and renders. In Model mode: a part (in the 3D view or the list), selected faces, a material, empty space. Right-drag still pans the 3D view. Arrow keys, Enter, Esc and typing a letter work inside a menu; Shift + right-click opens the browser's own menu, and text fields keep theirs. The menu component is `src/contextMenu.tsx` (`ctx(() => [...])` on any element); what each place shows is in `src/menus.ts` and `src/menusModel.ts`.
+
+## Extensions
+The app is a base that packages (`.b3dx`) can extend: materials and textures, object collections, cabinet interiors, door faces and bay functions, render styles, render tools, and commands. Open **Settings → Tiện ích** to see what is installed, browse the marketplace, add a registry, or install a file. Most of a package is data; commands and render tools run in a sandbox with no network and only the permissions you accept. Four example packages come with the app (`extensions/examples`). To write one: `npm run ext -- init publisher.name`. Full guide: `docs/EXTENSIONS.md`.

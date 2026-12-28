@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type MutableRefObject, type ReactNode } from 'react'
-import { DOOR_PANELS, DOOR_STYLES, HANDLE_STYLES, LED_ROUTES, type DoorPanel, type DoorStyle, type HandleStyle, type LedRoute } from '../../shared/schema'
-import { ITEM_GROUPS, ITEMS, type AddKind } from '../cabinetItems'
-import { BAY_FUNCTIONS, type BayFunction } from '../cabinet'
+import { DOOR_STYLES, HANDLE_STYLES, LED_ROUTES, type DoorPanel, type DoorStyle, type HandleStyle, type LedRoute } from '../../shared/schema'
+import { allItems, itemGroups, type AddKind } from '../cabinetItems'
+import { useKitsVersion } from '../extensions/useKits'
+import { allFunctions, type BayFunction } from '../cabinet'
 import { Icon } from '../icons'
-import { LED_LABEL, LedThumb, PANEL_LABEL, PanelThumb, STYLE_LABEL, StyleThumb } from './cabinetThumbs'
+import { LED_LABEL, LedThumb, PanelThumb, STYLE_LABEL, StyleThumb, allPanels, panelLabel } from './cabinetThumbs'
 /** What a tile carries when it is dragged onto the cabinet (or clicked). */
 export type DropPayload =
   | { kind: 'item'; value: AddKind }
@@ -37,6 +38,7 @@ export function CabinetDock({ dragRef, onApply, left, right, onLeft, onRight }: 
   dragRef: MutableRefObject<DropPayload | null>; onApply: (p: DropPayload) => void
   left: boolean; right: boolean; onLeft: () => void; onRight: () => void
 }) {
+  useKitsVersion()
   const [open, setOpen] = useState<Cat | null>(null)
   const root = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -55,19 +57,19 @@ export function CabinetDock({ dragRef, onApply, left, right, onLeft, onRight }: 
         <div className="cb-tray" role="dialog" aria-label={cat.label}>
           <p className="cb-tray-help">{cat.help}</p>
           <div className="cb-tray-scroll">
-            {cat.id === 'item' && ITEM_GROUPS.map((gr) => (
+            {cat.id === 'item' && itemGroups().map((gr) => (
               <div key={gr} className="cb-tray-group"><span>{gr}</span>
-                <div className="cb-tray-grid">{ITEMS.filter((i) => i.group === gr).map((i) => tile({ kind: 'item', value: i.kind }, i.label, <span className="cb-dock-glyph">{i.icon}</span>, i.hint))}</div>
+                <div className="cb-tray-grid">{allItems().filter((i) => i.group === gr).map((i) => tile({ kind: 'item', value: i.kind }, i.label, <span className="cb-dock-glyph">{i.icon}</span>, i.hint))}</div>
               </div>
             ))}
-            {cat.id === 'panel' && <div className="cb-tray-grid">{DOOR_PANELS.map((p) => tile({ kind: 'panel', value: p }, PANEL_LABEL[p], <PanelThumb panel={p} />))}</div>}
+            {cat.id === 'panel' && <div className="cb-tray-grid">{allPanels().map((p) => tile({ kind: 'panel', value: p }, panelLabel(p), <PanelThumb panel={p} />))}</div>}
             {cat.id === 'style' && <div className="cb-tray-grid">
               {DOOR_STYLES.map((s) => tile({ kind: 'style', value: s }, STYLE_LABEL[s], <StyleThumb style={s} />))}
               {HANDLE_STYLES.map((s) => tile({ kind: 'handle', value: s }, `Tay nắm: ${HANDLE_LABEL[s]}`, <span className="cb-dock-glyph">{s === 'bar' ? '▮' : s === 'knob' ? '●' : s === 'edge' ? '⌐' : '∅'}</span>))}
             </div>}
             {cat.id === 'fn' && (['wardrobe', 'kitchen'] as const).map((gr) => (
               <div key={gr} className="cb-tray-group"><span>{gr === 'wardrobe' ? 'Tủ quần áo' : 'Tủ bếp'}</span>
-                <div className="cb-tray-grid">{BAY_FUNCTIONS.filter((f) => f.group === gr).map((f) => tile({ kind: 'fn', value: f.id }, f.label, <span className="cb-dock-glyph">{f.id.startsWith('k-') ? '◫' : f.id === 'hanging' || f.id === 'double-hang' ? '┬' : f.id === 'shelves' ? '≡' : f.id === 'shoes' ? '◢' : f.id === 'empty' ? '▢' : '▤'}</span>, f.hint))}</div>
+                <div className="cb-tray-grid">{allFunctions().filter((f) => f.group === gr).map((f) => tile({ kind: 'fn', value: f.id }, f.label, <span className="cb-dock-glyph">{f.id.startsWith('k-') ? '◫' : f.id === 'hanging' || f.id === 'double-hang' ? '┬' : f.id === 'shelves' ? '≡' : f.id === 'shoes' ? '◢' : f.id === 'empty' ? '▢' : '▤'}</span>, f.hint))}</div>
               </div>
             ))}
             {cat.id === 'led' && <div className="cb-tray-grid">{LED_ROUTES.map((r) => tile({ kind: 'led', value: r }, LED_LABEL[r], <LedThumb route={r} />))}</div>}

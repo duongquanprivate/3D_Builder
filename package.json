@@ -14,7 +14,8 @@
     "check:model": "tsx scripts/check-model.ts",
     "check:detail": "tsx scripts/check-model-detail.ts",
     "check:fixes": "tsx scripts/check-model-fixes.ts",
-    "check:cushion": "tsx scripts/check-cushion.ts"
+    "check:cushion": "tsx scripts/check-cushion.ts",
+    "ext": "tsx scripts/ext.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",

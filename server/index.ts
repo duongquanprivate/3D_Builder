@@ -17,6 +17,7 @@ import { Projects } from './projects'
 import { IllustrationLibrary, LIBRARY_URL } from './illustrations'
 import { MaterialLibrary, MATERIALS_URL, TEXTURE_CATEGORIES } from './materials'
 import { CollectionStore, COLLECTIONS_URL, LEGACY_OBJECTS_URL, OBJECT_URL_RE } from './collections'
+import { ExtensionStore, mountExtensions } from './extensions'
 import { TripoStudio, dig, first, fitArgs, taskLookupTool, taskStatus, type Job } from './tripoStudio'
 import { SETTINGS, TRIPO_PROFILES, getSetting, publicSettings, testOpenAI, validate, writeSettings, type SettingKey, type TripoProfile } from './settings'
 
@@ -38,6 +39,7 @@ function projectOf(req: express.Request) {
 const illustrations = new IllustrationLibrary(path.resolve(__dirname, '../library/illustrations'))
 const materials = new MaterialLibrary(path.resolve(__dirname, '../library/materials'))
 const collections = new CollectionStore(path.resolve(__dirname, '../collections'), materials)
+const extensions = new ExtensionStore(path.resolve(__dirname, '../extensions'), collections, materials, path.resolve(__dirname, '../extensions/registry'))
 collections.ensureDefault()
 projects.libraries = [
   { pattern: /\/library\/illustrations\/[\w-]{1,80}\.(?:jpg|png|webp)/g, fileFromUrl: (u) => illustrations.fileFromUrl(u), dest: 'assets/references' },
@@ -396,6 +398,7 @@ app.get('/api/collections/:id/export', (req, res) => {
   res.send(buf)
 })
 app.delete('/api/collections/:id', (req, res) => res.json(collections.removeCollection(String(req.params.id))))
+mountExtensions(app, extensions)
 app.get('/api/objects', (_req, res) => res.json(collections.list()))
 app.get('/api/objects/:id', (req, res) => res.json(collections.get(String(req.params.id))))
 app.post('/api/objects', (req, res) => res.json(collections.put(req.body ?? {})))

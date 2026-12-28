@@ -287,7 +287,7 @@ export interface ProRender {
 }
 const DEFAULT_PRO: ProRender = { quality: 'good', ev: 0, tone: 'agx', denoise: true, dof: false, fStop: 2.8, interior: 'auto', autoSave: true }
 const savedPro = (() => { try { return { ...DEFAULT_PRO, ...JSON.parse(localStorage.getItem('builder3d.pro') || '{}') } as ProRender } catch { return DEFAULT_PRO } })()
-export type SettingsTab = 'general' | 'render' | 'connections' | 'storage' | 'shortcuts'
+export type SettingsTab = 'general' | 'render' | 'connections' | 'extensions' | 'storage' | 'shortcuts'
 export type RoofView = 'auto' | 'show' | 'hide'
 /** True while the Ceiling tab is open on the ceiling part: ceilings show from every angle, with outlines and heights. */
 export const editingCeiling = (s: Pick<State, 'leftTab' | 'ceilingMode'>) => s.leftTab === 'ceiling' && s.ceilingMode === 'ceiling'

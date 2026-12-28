@@ -9,10 +9,18 @@ import { head, SEP, type MenuEntry } from './contextMenu'
 import { ensureWalls } from './plan'
 import { isCabinetPiece } from './cabinetConvert'
 import { confirmDialog, promptDialog, showError } from './dialogs'
+import { useExtensions } from './extensions/store'
 
 const st = () => useStore.getState()
 const WALL_LABEL: Record<(typeof WALL_MODES)[number], string> = { up: 'Walls up', cutaway: 'Cutaway', half: 'Half height', down: 'Walls down' }
 const editing = () => st().renderMode === 'edit'
+/** The commands extensions offer, as a submenu ("Tiện ích"). Commands that work on a selection show only when something is selected. */
+function extensionEntries(): MenuEntry[] {
+  const ex = useExtensions.getState(), selected = st().selectedIds.length > 0
+  const cmds = ex.commands.filter((c) => c.when !== 'selection' || selected)
+  if (!cmds.length) return []
+  return [SEP, { label: 'Tiện ích', children: cmds.map((c): MenuEntry => ({ label: c.title, run: () => { ex.runCommand(c.ext, c.id).catch((e) => void showError(e, c.extName)) } })) }]
+}
 
 /** Makes the right-clicked item the selection (unless it is already part of it), like every design tool. */
 function selectForMenu(id: string) {
@@ -59,6 +67,7 @@ export function itemMenu(id: string): MenuEntry[] {
     },
     SEP,
     { label: 'Delete', shortcut: 'Backspace', danger: true, run: () => st().removeSelection() },
+    ...extensionEntries(),
   ]
 }
 
@@ -84,6 +93,7 @@ export function sceneMenu(): MenuEntry[] {
     },
     { label: 'Snap to grid', checked: s.snap, run: () => st().setSnap(!st().snap) },
     SEP,
+    ...extensionEntries(),
     { label: 'Settings…', shortcut: 'Mod+,', run: () => st().setSettingsOpen(true) },
   ]
 }

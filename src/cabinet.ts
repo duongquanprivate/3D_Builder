@@ -1,5 +1,7 @@
-import { KITCHEN_DEFAULTS, sanitizeCabinet, type CabinetConfig, type DoorSpec, type Interior, type Item, type KitchenRole, type LedRun, type Vec3 } from '../shared/schema'
+import { KITCHEN_DEFAULTS, interiorHeight, sanitizeCabinet, type CabinetConfig, type DoorSpec, type Interior, type Item, type KitchenRole, type LedRun, type Vec3 } from '../shared/schema'
 import type { Part, Role } from './catalog'
+import { compileExpr } from '../shared/expr'
+import { expandKit, getKits, paramValues } from './extensions/kits'
 /** What a board or part is in the design, so the editor can select it. */
 export type CabinetRef =
   | { type: 'body' }
@@ -70,6 +72,15 @@ function panelParts(spec: DoorSpec, leaf: Leaf, yc: number, hgt: number, t: numb
     out.push({ t: 'box', p: [leaf.cx + dx, yc + ly, leaf.cz + dz], s, c, r: leaf.rotY ? [0, leaf.rotY, 0] : undefined, ref, fine: fine || undefined })
   }
   const W = leaf.width, H = hgt - 0.004
+  const kit = getKits().panels.get(spec.panel)
+  if (kit) {
+    const vars = { W, H, t, pitch: spec.pitch, gap: spec.gap, frame: spec.frame, ...paramValues(kit.params, spec.params) }
+    for (const e of expandKit(kit.parts, vars)) {
+      const [dx, dz] = rot(e.p[0], e.p[2], leaf.rotY)
+      out.push({ t: e.t, p: [leaf.cx + dx, yc + e.p[1], leaf.cz + dz], s: e.s, c: e.c as Role, r: e.r || leaf.rotY ? [e.r?.[0] ?? 0, (e.r?.[1] ?? 0) + leaf.rotY, e.r?.[2] ?? 0] : undefined, ref, fine: e.fine || undefined })
+    }
+    return out
+  }
   switch (spec.panel) {
     case 'glass': put(0, 0, 0, [W, H, t * 0.5], 'glass'); break
     case 'mirror': put(0, 0, 0, [W, H, t * 0.5], 'mirror'); break
@@ -224,7 +235,7 @@ export function cabinetModel(size: Vec3, config: CabinetConfig, open?: boolean |
       const ref: CabinetRef = { type: 'door', bay: i }, zFront = d / 2 + t / 2
       const { y0, hgt } = doorSpan(c, i, h), yc = y0 + hgt / 2
       const gripY = clamp(Math.min(h * 0.5, 1.05), y0 + 0.12, h - 0.12)
-      const role: CabinetBoard['role'] = spec.panel === 'mirror' ? 'mirror' : ['glass', 'ribbed', 'frame-glass'].includes(spec.panel) ? 'glass' : 'wood'
+      const role: CabinetBoard['role'] = spec.panel === 'mirror' ? 'mirror' : ['glass', 'ribbed', 'frame-glass'].includes(spec.panel) ? 'glass' : getKits().panels.get(spec.panel)?.sheet ?? 'wood'
       for (const leaf of doorLeaves(spec, i, g.edge[i], g.edge[i + 1], t, zFront, isOpen(open, i))) {
         // The cut list holds one board per leaf; the 3D view draws its face (slats, grooves, frame) from smaller parts.
         boards.push({ name: leaf.name, size: [leaf.width, hgt - 0.004, t], position: [leaf.cx, yc, leaf.cz], thickness: t, role, front: true, rotY: leaf.rotY || undefined, ref })
@@ -377,6 +388,18 @@ export function cabinetModel(size: Vec3, config: CabinetConfig, open?: boolean |
         add(`Mặt bàn ${i + 1}`, [cw, 0.04, dd], [x, y, d / 2 - dd / 2], 0.04, ref)
         break
       }
+      default: {
+        // An item from an extension. Without the extension (uninstalled or turned off) a grey block keeps its place, and the data stays in the scene.
+        const kit = getKits().interiors.get(it.type)
+        if (!kit) { parts.push({ t: 'box', p: [x, y, z], s: [Math.max(0.02, cw * 0.8), Math.min(0.3, Math.max(0.02, it.height)), Math.max(0.05, depth * 0.6)], c: 'accent', ref, fine: true }); break }
+        const vars = { cw, x, y, z: zc, zf: d / 2, zb: -d / 2 + b, h: it.height, depth, d, innerD, innerH, t, b, dz: kit.pull ? dz : 0, ...paramValues(kit.params, it.params) }
+        if (!kit.pull) vars.z = z
+        for (const e of expandKit(kit.parts, vars)) {
+          const part: CabinetPart = { t: e.t, p: e.p, s: e.s, c: e.c as Role, r: e.r, ref, fine: e.fine || undefined }
+          parts.push(part)
+          if (e.board && e.t === 'box') boards.push({ name: e.board, size: e.s, position: e.p, thickness: Math.min(...e.s), role: (['main', 'wood', 'glass', 'mirror', 'stone', 'dark'] as const).find((r) => r === e.c) ?? 'main', ref })
+        }
+      }
     }
   })
   c.leds.forEach((run, i) => parts.push(...ledParts(run, i, c, size)))
@@ -474,9 +497,11 @@ export function packDrawers(c: CabinetConfig, bay: number, h: number): CabinetCo
   return { ...c, interiors }
 }
 export type BayFunction =
+  | `x:${string}`
   | 'empty' | 'hanging' | 'double-hang' | 'shelves' | 'drawers' | 'ext-drawers' | 'mixed' | 'shoes' | 'dresser' | 'jewelry' | 'accessories'
   | 'k-cutlery' | 'k-pots' | 'k-plates' | 'k-sink' | 'k-hob' | 'k-corner' | 'k-bottle' | 'k-oven' | 'k-dishwasher' | 'k-pantry'
-export const BAY_FUNCTIONS: { id: BayFunction; label: string; hint: string; group: 'wardrobe' | 'kitchen' }[] = [
+export interface FunctionInfo { id: BayFunction; label: string; hint: string; group: 'wardrobe' | 'kitchen' }
+export const BUILTIN_FUNCTIONS: FunctionInfo[] = [
   { id: 'hanging', label: 'Treo áo', hint: 'Thanh treo dưới một đợt trên cùng', group: 'wardrobe' },
   { id: 'double-hang', label: 'Treo đôi', hint: 'Hai thanh treo cho áo sơ mi, áo khoác ngắn', group: 'wardrobe' },
   { id: 'shelves', label: 'Kệ', hint: 'Các đợt cách đều nhau', group: 'wardrobe' },
@@ -499,11 +524,27 @@ export const BAY_FUNCTIONS: { id: BayFunction; label: string; hint: string; grou
   { id: 'k-pantry', label: 'Tủ kho kéo', hint: 'Các rổ kéo xếp tầng cho đồ khô', group: 'kitchen' },
   { id: 'empty', label: 'Trống', hint: 'Xóa mọi nội thất của khoang', group: 'wardrobe' },
 ]
-export type LayoutInterior = Pick<Interior, 'type' | 'position' | 'height'> & { external?: boolean; variant?: string; depth?: number }
+/** Built-in bay functions, then the ones extensions add. */
+export function allFunctions(): FunctionInfo[] {
+  return [...BUILTIN_FUNCTIONS, ...[...getKits().functions.values()].map((k): FunctionInfo => ({ id: k.key as BayFunction, label: k.label, hint: k.hint ?? k.label, group: k.group ?? 'wardrobe' }))]
+}
+export type LayoutInterior = Pick<Interior, 'type' | 'position' | 'height'> & { external?: boolean; variant?: string; depth?: number; params?: Record<string, number> }
 export interface BayPreset { shelves: number[]; interiors: LayoutInterior[]; /** Also put a sink or a hob on the worktop above this bay. */ sink?: boolean; hob?: boolean }
 /** Shelf and interior layout for a bay, as fractions of the clear height (what CabinetConfig stores). `innerH` is the clear height of the carcass. */
 export function bayLayout(fn: BayFunction, innerH: number): BayPreset {
   const f = (m: number) => Math.max(0, Math.min(1, m / innerH))
+  const kit = getKits().functions.get(fn)
+  if (kit) {
+    const v = { innerH }
+    const at = (e: number | string) => { try { return compileExpr(e).run(v) } catch { return 0 } }
+    return {
+      shelves: (kit.shelves ?? []).map((e) => Math.max(0.02, Math.min(0.98, at(e) / innerH))),
+      interiors: kit.interiors.map((x): LayoutInterior => ({
+        type: x.type as Interior['type'], position: f(at(x.at)), height: x.height !== undefined ? Math.max(0.005, at(x.height)) : interiorHeight(x.type as Interior['type']),
+        ...(x.external ? { external: true } : {}), ...(x.variant ? { variant: x.variant } : {}), ...(x.params ? { params: x.params } : {}),
+      })),
+    }
+  }
   const fit = (list: { h: number; type?: InteriorKind; variant?: string; external?: boolean }[]): LayoutInterior[] => {
     // Stack from the bottom; shrink all heights together when they do not fit.
     const gap = 0.004, total = list.reduce((a, x) => a + x.h + gap, 0), k = total > innerH - 0.02 ? (innerH - 0.02 - gap * list.length) / list.reduce((a, x) => a + x.h, 0) : 1
@@ -557,7 +598,12 @@ export function cabinetErrors(size: Vec3, c: CabinetConfig): string[] {
   const drawerLike = (v: Interior) => v.type === 'drawer' || v.type === 'basket'
   if (c.interiors.some((v) => drawerLike(v) && (g.clear[v.bay] - 0.026 <= 2 * t || d - c.backThickness - 0.03 <= 2 * t || v.height <= 2 * t))) errors.push('Khoang quá nhỏ để đặt ngăn kéo với độ dày ván hiện tại.')
   // Things that take room in the bay and must not overlap. Dividers, mirrors, wall hooks and the safe sit against a wall and are not counted.
-  const half = (v: Interior) => v.type === 'rod' ? 0.012 : v.type === 'shoe' ? 0.04 : v.type === 'pants' || v.type === 'tie' || v.type === 'valet' ? 0.03 : v.type === 'desk' ? 0.025 : v.type === 'glass' ? 0.006 : v.height / 2
+  const half = (v: Interior): number => {
+    const kit = getKits().interiors.get(v.type)
+    if (kit?.half !== undefined) { try { return Math.abs(compileExpr(kit.half).run({ h: v.height, innerH: inner, ...paramValues(kit.params, v.params) })) } catch { /* use the height */ } }
+    return builtinHalf(v)
+  }
+  const builtinHalf = (v: Interior) => v.type === 'rod' ? 0.012 : v.type === 'shoe' ? 0.04 : v.type === 'pants' || v.type === 'tie' || v.type === 'valet' ? 0.03 : v.type === 'desk' ? 0.025 : v.type === 'glass' ? 0.006 : v.height / 2
   const spaced = c.interiors.filter((v) => v.type !== 'divider' && v.type !== 'mirror' && v.type !== 'hook' && v.type !== 'safe')
   const lowest = (v: Interior) => v.type === 'drawer' && v.external ? -t : 0
   if (inner > 0 && spaced.some((v, i) => {

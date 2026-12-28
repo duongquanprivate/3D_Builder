@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "builder.layout-tools",
+  "name": "Công cụ bố trí",
+  "version": "1.0.0",
+  "description": "Ba lệnh cho vật thể đang chọn: căn đều khoảng cách, đặt sát sàn, đánh số tên theo thứ tự. Ví dụ cho tiện ích có lệnh chạy trong sandbox.",
+  "author": "Builder",
+  "license": "MIT",
+  "api": 1,
+  "permissions": ["scene:read", "scene:write", "ui"],
+  "main": "main.js",
+  "contributes": {
+    "commands": [
+      { "id": "distribute-x", "title": "Căn đều khoảng cách theo chiều ngang (X)", "description": "Cần chọn ít nhất 3 vật thể. Hai vật thể ngoài cùng giữ nguyên.", "when": "selection" },
+      { "id": "distribute-z", "title": "Căn đều khoảng cách theo chiều sâu (Z)", "when": "selection" },
+      { "id": "drop-floor", "title": "Đặt các vật thể đang chọn xuống sàn", "when": "selection" },
+      { "id": "number-names", "title": "Đánh số tên theo thứ tự từ trái sang phải", "when": "selection" }
+    ]
+  }
+}

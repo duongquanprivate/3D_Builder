@@ -1,25 +1,39 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { DragEvent, ReactNode } from 'react'
-import { DOOR_PANELS, DOOR_STYLES, HANDLE_STYLES, INTERIOR_HEIGHT, KITCHEN_DEFAULTS, LED_ROUTES, MIN_BAY_SHARE, PANEL_DEFAULTS, sanitizeCabinet, type CabinetConfig, type DoorPanel, type DoorSpec, type DoorStyle, type HandleStyle, type Interior, type InteriorType, type LedRoute, type LedRun, type Item, type PartStyle, type Vec3 } from '../../shared/schema'
-import { BAY_FUNCTIONS, bayGeometry, bayLayout, boardArea, boardFace, cabinetErrors, cabinetModel, defaultCabinetFor, doorSpan, layoutOf, packDrawers, refBounds, restackExternal, type BayFunction, type CabinetRef } from '../cabinet'
+import { DOOR_PANELS, DOOR_STYLES, HANDLE_STYLES, interiorHeight, KITCHEN_DEFAULTS, LED_ROUTES, MIN_BAY_SHARE, PANEL_DEFAULTS, sanitizeCabinet, type CabinetConfig, type DoorPanel, type DoorSpec, type DoorStyle, type HandleStyle, type Interior, type InteriorType, type LedRoute, type LedRun, type Item, type PartStyle, type Vec3 } from '../../shared/schema'
+import { allFunctions, bayGeometry, bayLayout, boardArea, boardFace, cabinetErrors, cabinetModel, defaultCabinetFor, doorSpan, layoutOf, packDrawers, refBounds, restackExternal, type BayFunction, type CabinetRef } from '../cabinet'
 import { Icon } from '../icons'
 import { useStore } from '../store'
 import { CabinetStage, type StageAnchor, type StageApi, type StageSel, type StageView } from './CabinetStage'
 import { CabinetDock, HANDLE_LABEL, type DropPayload } from './CabinetDock'
-import { ITEM_GROUPS, ITEMS, SIZED, interiorName, itemSpec, type AddKind } from '../cabinetItems'
+import { allItems, itemGroups, sizedRange, interiorName, itemSpec, type AddKind } from '../cabinetItems'
 import { Seg, Switch, Tile } from './cabinetUi'
 import { KitchenSections } from './CabinetKitchen'
 import { CabinetMaterials } from './CabinetMaterials'
 import { PBtn, PMenu, Pill, PSep } from './CabinetPill'
 import { SEP, head as menuHead, type MenuEntry } from '../contextMenu'
-import { LED_LABEL, LedThumb, PANEL_LABEL, PanelThumb, STYLE_LABEL, StyleThumb } from './cabinetThumbs'
+import { LED_LABEL, LedThumb, PanelThumb, STYLE_LABEL, StyleThumb, allPanels, panelLabel } from './cabinetThumbs'
+import { useKitsVersion } from '../extensions/useKits'
+import { getKits, paramValues } from '../extensions/kits'
+import type { KitParam } from '../../shared/extensions'
 import { IconButton, NumField, Row, Section, SelectField } from './ui'
 const mm = (v: number) => Math.round(v * 1000)
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
 type Sel = CabinetRef | { type: 'bay'; bay: number }
 type Snapshot = { config: CabinetConfig; size: Vec3 }
 const typing = (t: EventTarget | null) => t instanceof HTMLElement && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || t.isContentEditable)
+/** Fields for the parameters an extension kit offers (number of bottles, rib width, …). */
+function KitParamFields({ params, values, onChange, compact }: { params: KitParam[]; values: Record<string, number> | undefined; onChange: (next: Record<string, number>) => void; compact?: boolean }) {
+  const now = paramValues(params, values)
+  return <>{params.map((p) => {
+    const unitMm = p.unit === 'mm', shown = unitMm ? Math.round(now[p.id] * 1000) : now[p.id]
+    const set = (x: number) => onChange({ ...now, [p.id]: unitMm ? x / 1000 : x })
+    const field = <NumField prefix={compact ? p.label.slice(0, 7) : undefined} value={shown} digits={unitMm ? 0 : 2} step={p.step ?? (unitMm ? 5 : 1)} suffix={unitMm ? 'mm' : undefined} title={p.label} min={unitMm ? p.min * 1000 : p.min} max={unitMm ? p.max * 1000 : p.max} onChange={set} />
+    return compact ? <span key={p.id}>{field}</span> : <Row key={p.id} label={p.label}>{field}</Row>
+  })}</>
+}
 export function CabinetMode({ item, onClose }: { item: Item; onClose: () => void }) {
+  useKitsVersion()
   const update = useStore((s) => s.updateItem)
   const [config, setConfigRaw] = useState<CabinetConfig>(() => sanitizeCabinet(item.cabinet ?? defaultCabinetFor(item)))
   const [size, setSize] = useState<Vec3>(() => [...item.size])
@@ -95,7 +109,7 @@ export function CabinetMode({ item, onClose }: { item: Item; onClose: () => void
     if (config.interiors.length >= 80) return
     const spec = itemSpec(kind)
     if (!spec.type) return
-    const height = spec.height ?? INTERIOR_HEIGHT[spec.type]
+    const height = spec.height ?? interiorHeight(spec.type)
     const flush = spec.type === 'mirror' || spec.type === 'carousel' || spec.type === 'bottle'
     patch({ interiors: [...config.interiors, {
       type: spec.type, bay: targetBay, position: flush ? 0.5 : position, height,
@@ -215,7 +229,7 @@ export function CabinetMode({ item, onClose }: { item: Item; onClose: () => void
     const door = config.bayDoors[b]
     const ensureDoors = () => { if (!config.doors) patch({ doors: true }) }
     if (pl.kind === 'item') addItem(pl.value, b, position)
-    else if (pl.kind === 'panel') { ensureDoors(); setDoor(b, { panel: pl.value, ...PANEL_DEFAULTS[pl.value], ...(door.style === 'none' ? { style: 'left' as DoorStyle } : {}) }); pick({ type: 'door', bay: b }) }
+    else if (pl.kind === 'panel') { ensureDoors(); setDoor(b, { panel: pl.value, ...PANEL_DEFAULTS(pl.value), ...(door.style === 'none' ? { style: 'left' as DoorStyle } : {}) }); pick({ type: 'door', bay: b }) }
     else if (pl.kind === 'style') { ensureDoors(); setDoor(b, { style: pl.value }); pick({ type: 'door', bay: b }) }
     else if (pl.kind === 'handle') { ensureDoors(); setDoor(b, { handle: pl.value }); pick({ type: 'door', bay: b }) }
     else if (pl.kind === 'fn') applyFunction(b, pl.value)
@@ -256,7 +270,7 @@ export function CabinetMode({ item, onClose }: { item: Item; onClose: () => void
         menuHead(`Cánh · Khoang ${ref.bay + 1}`),
         { label: openBays[ref.bay] ? 'Đóng cánh thử' : 'Mở cánh thử', run: () => toggleDoor(ref.bay), disabled: d.style === 'none' },
         { label: 'Kiểu mở', children: DOOR_STYLES.map((x) => ({ label: STYLE_LABEL[x], checked: d.style === x, run: () => setDoor(ref.bay, { style: x }) })) },
-        { label: 'Mặt cánh', children: DOOR_PANELS.map((x) => ({ label: PANEL_LABEL[x], checked: d.panel === x, run: () => setDoor(ref.bay, { panel: x, ...PANEL_DEFAULTS[x] }) })) },
+        { label: 'Mặt cánh', children: allPanels().map((x) => ({ label: panelLabel(x), checked: d.panel === x, run: () => setDoor(ref.bay, { panel: x, ...PANEL_DEFAULTS(x) }) })) },
         { label: 'Tay nắm', children: HANDLE_STYLES.map((x) => ({ label: HANDLE_LABEL[x], checked: d.handle === x, run: () => setDoor(ref.bay, { handle: x }) })) },
         SEP,
         { label: 'Áp dụng kiểu này cho mọi khoang', run: () => patch({ bayDoors: config.bayDoors.map((x, j) => j === ref.bay ? x : { ...d, style: d.style === 'left' || d.style === 'right' ? (j % 2 === 0 ? 'left' : 'right') : d.style }) }) },
@@ -300,10 +314,10 @@ export function CabinetMode({ item, onClose }: { item: Item; onClose: () => void
     row('body', 0, sel.type === 'body', item.name || 'Tủ', `${mm(w)} × ${mm(hTotal)} × ${mm(size[2])}`, () => pick({ type: 'body' })),
     ...config.shelves.flatMap((shelves, i) => [
       row(`b${i}`, 1, sel.type === 'bay' && sel.bay === i, `Khoang ${i + 1}`, `${mm(geo.clear[i])} mm`, () => pick({ type: 'bay', bay: i })),
-      row(`d${i}`, 2, sel.type === 'door' && sel.bay === i, config.doors ? `Cánh · ${STYLE_LABEL[config.bayDoors[i].style]}${config.bayDoors[i].style !== 'none' ? ' · ' + PANEL_LABEL[config.bayDoors[i].panel] : ''}` : 'Không cánh', undefined, () => pick({ type: 'door', bay: i }), undefined, !config.doors),
+      row(`d${i}`, 2, sel.type === 'door' && sel.bay === i, config.doors ? `Cánh · ${STYLE_LABEL[config.bayDoors[i].style]}${config.bayDoors[i].style !== 'none' ? ' · ' + panelLabel(config.bayDoors[i].panel) : ''}` : 'Không cánh', undefined, () => pick({ type: 'door', bay: i }), undefined, !config.doors),
       ...shelves.map((p, j) => row(`s${i}.${j}`, 2, sel.type === 'shelf' && sel.bay === i && sel.index === j, `Đợt ${j + 1}`, `${elevation(p)} mm`, () => pick({ type: 'shelf', bay: i, index: j }),
         () => { patch({ shelves: config.shelves.map((v, k) => k === i ? v.filter((_, m) => m !== j) : v) }); pick({ type: 'bay', bay: i }) })),
-      ...config.interiors.flatMap((v, k) => v.bay !== i ? [] : [row(`i${k}`, 2, sel.type === 'interior' && sel.index === k, interiorName(v), SIZED[v.type] && v.type !== 'divider' && v.type !== 'mirror' ? `${mm(v.height)} mm` : `${elevation(v.position)} mm`, () => pick({ type: 'interior', index: k }), () => removeInterior(k))]),
+      ...config.interiors.flatMap((v, k) => v.bay !== i ? [] : [row(`i${k}`, 2, sel.type === 'interior' && sel.index === k, interiorName(v), sizedRange(v.type) && v.type !== 'divider' && v.type !== 'mirror' ? `${mm(v.height)} mm` : `${elevation(v.position)} mm`, () => pick({ type: 'interior', index: k }), () => removeInterior(k))]),
       ...config.leds.flatMap((v, k) => v.bay !== i ? [] : [row(`l${k}`, 2, sel.type === 'led' && sel.index === k, `LED · ${ledText(v)}`, v.on ? undefined : 'tắt', () => pick({ type: 'led', index: k }), () => removeLed(k), !v.on)]),
     ]),
   ]
@@ -326,7 +340,7 @@ export function CabinetMode({ item, onClose }: { item: Item; onClose: () => void
     if (sel.type === 'shelf') return { icon: <span className="cb-glyph">▤</span>, title: `Đợt ${sel.index + 1}`, sub: `Khoang ${sel.bay + 1}`, del: removeSel }
     if (sel.type === 'interior') { const v = config.interiors[sel.index]; return { icon: <span className="cb-glyph">▱</span>, title: v ? interiorName(v) : 'Nội thất', sub: v ? `Khoang ${v.bay + 1}` : '', del: removeSel } }
     if (sel.type === 'led') { const v = config.leds[sel.index]; return { icon: <Icon.bulb />, title: 'Đường LED', sub: v ? `Khoang ${v.bay + 1} · ${ledText(v)}` : '', del: removeSel } }
-    if (sel.type === 'door') return { icon: <Icon.door />, title: `Cánh · Khoang ${sel.bay + 1}`, sub: config.doors ? `${STYLE_LABEL[config.bayDoors[sel.bay].style]} · ${PANEL_LABEL[config.bayDoors[sel.bay].panel]}` : 'Đang tắt cánh', del: undefined }
+    if (sel.type === 'door') return { icon: <Icon.door />, title: `Cánh · Khoang ${sel.bay + 1}`, sub: config.doors ? `${STYLE_LABEL[config.bayDoors[sel.bay].style]} · ${panelLabel(config.bayDoors[sel.bay].panel)}` : 'Đang tắt cánh', del: undefined }
     if (sel.type === 'wall') return { icon: <span className="cb-glyph">┃</span>, title: `Vách ngăn ${sel.index}`, sub: `Giữa khoang ${sel.index} và ${sel.index + 1}`, del: undefined }
     if (sel.type === 'bay') return { icon: <Icon.layers />, title: `Khoang ${sel.bay + 1}`, sub: `Rộng lọt lòng ${mm(geo.clear[sel.bay])} mm`, del: undefined }
     return { icon: <Icon.cube />, title: item.name || 'Tủ', sub: `${n} khoang · ván ${mm(t)} mm`, del: undefined }
@@ -348,7 +362,7 @@ export function CabinetMode({ item, onClose }: { item: Item; onClose: () => void
   /** Bay functions, the group that fits this cabinet first (kitchen or wardrobe). */
   const fnTiles = (pickFn: (id: BayFunction) => void) => (config.kitchen ? (['kitchen', 'wardrobe'] as const) : (['wardrobe', 'kitchen'] as const)).map((gr) => (
     <div key={gr} className="cb-fn-group"><span>{gr === 'wardrobe' ? 'Tủ quần áo' : 'Tủ bếp'}</span>
-      <div className="cb-tiles c2">{BAY_FUNCTIONS.filter((f) => f.group === gr).map((f) => <button key={f.id} className="cb-fn" onClick={() => pickFn(f.id)} title={f.hint}><strong>{f.label}</strong><span>{f.hint}</span></button>)}</div>
+      <div className="cb-tiles c2">{allFunctions().filter((f) => f.group === gr).map((f) => <button key={f.id} className="cb-fn" onClick={() => pickFn(f.id)} title={f.hint}><strong>{f.label}</strong><span>{f.hint}</span></button>)}</div>
     </div>
   ))
   const inspector = (() => {
@@ -376,7 +390,7 @@ export function CabinetMode({ item, onClose }: { item: Item; onClose: () => void
       const v = config.interiors[sel.index]
       if (!v) return null
       const set = (x: Partial<Interior>) => setInterior(sel.index, x)
-      const range = SIZED[v.type], hasHeight = !!range
+      const range = sizedRange(v.type), hasHeight = !!range
       const [lo, hi] = range ?? [80, 600]
       return <>
         {v.type === 'drawer' && <Section title="Kiểu ngăn kéo">
@@ -390,6 +404,7 @@ export function CabinetMode({ item, onClose }: { item: Item; onClose: () => void
           <Row label="Cao độ">{v.type === 'drawer' && v.external ? <span className="pp-value muted">Tự xếp</span> : <NumField prefix="Y" value={elevation(v.position)} digits={0} step={10} suffix="mm" title="Cao độ tâm" min={mm(lay.plinth + t)} max={Math.max(mm(lay.plinth + t), mm(lay.plinth + h - t))} onChange={(x) => set({ position: fromElevation(x) })} />}</Row>
           <Row label="Khoang"><SelectField label="Khoang" value={String(v.bay)} options={config.shelves.map((_, i) => ({ value: String(i), label: `Khoang ${i + 1}` }))} onChange={(x) => { set({ bay: Number(x) }); setBay(Number(x)) }} /></Row>
         </Section>
+        {getKits().interiors.get(v.type)?.params?.length ? <Section title="Thông số của tiện ích"><KitParamFields params={getKits().interiors.get(v.type)!.params!} values={v.params} onChange={(next) => set({ params: next })} /></Section> : null}
       </>
     }
     if (sel.type === 'led') {
@@ -418,7 +433,7 @@ export function CabinetMode({ item, onClose }: { item: Item; onClose: () => void
         </Section>
         {d.style !== 'none' && <>
           <Section title="Mặt cánh" help="Lam là các thanh gỗ đặt trên lưng tối. CNC là tấm ván phay rãnh. Kính ép vân là kính có các gân nổi.">
-            <div className="cb-tiles c3">{DOOR_PANELS.map((p: DoorPanel) => <Tile key={p} on={d.panel === p} label={PANEL_LABEL[p]} onClick={() => setDoor(i, { panel: p, ...PANEL_DEFAULTS[p] })}><PanelThumb panel={p} /></Tile>)}</div>
+            <div className="cb-tiles c3">{allPanels().map((p: DoorPanel) => <Tile key={p} on={d.panel === p} label={panelLabel(p)} onClick={() => setDoor(i, { panel: p, ...PANEL_DEFAULTS(p) })}><PanelThumb panel={p} /></Tile>)}</div>
             {slatted && <>
               <div className="cb-grid2">
                 <NumField prefix="Bước" value={mm(d.pitch)} digits={1} step={1} suffix="mm" title="Bước lam" min={10} max={300} onChange={(x) => setDoor(i, { pitch: x / 1000, gap: Math.min(d.gap, x / 1000 - 0.004) })} />
@@ -427,6 +442,7 @@ export function CabinetMode({ item, onClose }: { item: Item; onClose: () => void
               <p className="hint">Bản lam rộng {Math.max(6, mm(d.pitch - d.gap))} mm, cách nhau {mm(d.pitch)} mm tim đến tim.</p>
             </>}
             {framed && <Row label="Khung"><NumField prefix="W" value={mm(d.frame)} digits={0} step={5} suffix="mm" title="Bề rộng khung" min={20} max={200} onChange={(x) => setDoor(i, { frame: x / 1000 })} /></Row>}
+            {getKits().panels.get(d.panel)?.params?.length ? <KitParamFields params={getKits().panels.get(d.panel)!.params!} values={d.params} onChange={(next) => setDoor(i, { params: next })} /> : null}
           </Section>
           <Section title="Tay nắm">
             <Seg label="Tay nắm" value={d.handle} options={HANDLE_STYLES.map((s) => ({ value: s, label: HANDLE_LABEL[s] }))} onChange={(s) => setDoor(i, { handle: s })} />
@@ -463,7 +479,7 @@ export function CabinetMode({ item, onClose }: { item: Item; onClose: () => void
           </Section>
         )}
         <Section title="Thêm vào khoang">
-          {ITEM_GROUPS.map((gr) => <div key={gr} className="cb-add-group"><span>{gr}</span><div>{ITEMS.filter((it) => it.group === gr).map((it) => <button key={it.kind} onClick={() => addItem(it.kind, i)} title={it.hint}>+ {it.label}</button>)}</div></div>)}
+          {itemGroups().map((gr) => <div key={gr} className="cb-add-group"><span>{gr}</span><div>{allItems().filter((it) => it.group === gr).map((it) => <button key={it.kind} onClick={() => addItem(it.kind, i)} title={it.hint}>+ {it.label}</button>)}</div></div>)}
         </Section>
         {ledBlock(i)}
       </>
@@ -527,14 +543,15 @@ export function CabinetMode({ item, onClose }: { item: Item; onClose: () => void
         {DOOR_STYLES.map((x) => <PBtn key={x} title={STYLE_LABEL[x]} on={d.style === x} onClick={() => setDoor(i, { style: x })}><span className="cb-pico"><StyleThumb style={x} /></span></PBtn>)}
         {d.style !== 'none' && <>
           <PSep />
-          <PMenu id="panel" open={pillMenu} setOpen={setPillMenu} title="Mặt cánh" width={360} label={<><span className="cb-pico"><PanelThumb panel={d.panel} /></span>{PANEL_LABEL[d.panel]}</>}>
-            <div className="cb-tiles c5">{DOOR_PANELS.map((x) => <Tile key={x} on={d.panel === x} label={PANEL_LABEL[x]} onClick={() => { setDoor(i, { panel: x, ...PANEL_DEFAULTS[x] }); setPillMenu(null) }}><PanelThumb panel={x} /></Tile>)}</div>
+          <PMenu id="panel" open={pillMenu} setOpen={setPillMenu} title="Mặt cánh" width={360} label={<><span className="cb-pico"><PanelThumb panel={d.panel} /></span>{panelLabel(d.panel)}</>}>
+            <div className="cb-tiles c5">{allPanels().map((x) => <Tile key={x} on={d.panel === x} label={panelLabel(x)} onClick={() => { setDoor(i, { panel: x, ...PANEL_DEFAULTS(x) }); setPillMenu(null) }}><PanelThumb panel={x} /></Tile>)}</div>
           </PMenu>
           {slatted && <>
             <NumField prefix="Bước" value={mm(d.pitch)} digits={1} step={1} title="Bước lam" min={10} max={300} onChange={(x) => setDoor(i, { pitch: x / 1000, gap: Math.min(d.gap, x / 1000 - 0.004) })} />
             <NumField prefix="Khe" value={mm(d.gap)} digits={1} step={1} title="Khe hở" min={2} max={Math.max(2, mm(d.pitch) - 4)} onChange={(x) => setDoor(i, { gap: x / 1000 })} />
           </>}
           {framed && <NumField prefix="Khung" value={mm(d.frame)} digits={0} step={5} title="Bề rộng khung" min={20} max={200} onChange={(x) => setDoor(i, { frame: x / 1000 })} />}
+          {getKits().panels.get(d.panel)?.params?.length ? <KitParamFields compact params={getKits().panels.get(d.panel)!.params!} values={d.params} onChange={(next) => setDoor(i, { params: next })} /> : null}
           <PMenu id="handle" open={pillMenu} setOpen={setPillMenu} title="Tay nắm" width={150} label={`Tay nắm: ${HANDLE_LABEL[d.handle]}`}>
             <div className="cb-plist">{HANDLE_STYLES.map((x) => <button key={x} className={d.handle === x ? 'on' : ''} onClick={() => { setDoor(i, { handle: x }); setPillMenu(null) }}>{HANDLE_LABEL[x]}</button>)}</div>
           </PMenu>
@@ -556,12 +573,13 @@ export function CabinetMode({ item, onClose }: { item: Item; onClose: () => void
     if (sel.type === 'interior') {
       const v = config.interiors[sel.index]
       if (!v) return null
-      const range = SIZED[v.type], sized = !!range
+      const range = sizedRange(v.type), sized = !!range
       return <>
         {!(v.type === 'drawer' && v.external) && <PBtn title="Nâng lên 10 mm" onClick={() => nudge(10)}>▲</PBtn>}
         {!(v.type === 'drawer' && v.external) && <NumField prefix="Y" value={elevation(v.position)} digits={0} step={10} suffix="mm" title="Cao độ" min={mm(lay.plinth + t)} max={Math.max(mm(lay.plinth + t), mm(lay.plinth + h - t))} onChange={(x) => setInterior(sel.index, { position: fromElevation(x) })} />}
         {!(v.type === 'drawer' && v.external) && <PBtn title="Hạ xuống 10 mm" onClick={() => nudge(-10)}>▼</PBtn>}
         {sized && <NumField prefix="Cao" value={mm(v.height)} digits={0} step={10} suffix="mm" title="Chiều cao" min={range?.[0] ?? 80} max={range?.[1] ?? 600} onChange={(x) => setInterior(sel.index, { height: x / 1000 })} />}
+        {getKits().interiors.get(v.type)?.params?.length ? <KitParamFields compact params={getKits().interiors.get(v.type)!.params!} values={v.params} onChange={(next) => setInterior(sel.index, { params: next })} /> : null}
         {v.type === 'desk' && <NumField prefix="Sâu" value={mm(v.depth ?? 0.45)} digits={0} step={10} suffix="mm" title="Độ sâu" min={100} max={1500} onChange={(x) => setInterior(sel.index, { depth: x / 1000 })} />}
         {v.type === 'drawer' && <PBtn title={v.external ? 'Đang ở ngoài cánh. Nhấn để đưa vào trong' : 'Đưa mặt ngăn kéo ra ngoài cánh'} on={!!v.external} onClick={() => setInterior(sel.index, { external: !v.external })}><span className="cb-ptext-in">Ngoài cánh</span></PBtn>}
         {dupDel(sel)}
@@ -594,7 +612,7 @@ export function CabinetMode({ item, onClose }: { item: Item; onClose: () => void
           <div className="cb-pop-scroll">{fnTiles((id) => { applyFunction(i, id); setPillMenu(null) })}</div>
         </PMenu>
         <PMenu id="add" open={pillMenu} setOpen={setPillMenu} title="Thêm nội thất vào khoang" width={250} label="＋ Thêm">
-          <div className="cb-pop-scroll">{ITEM_GROUPS.map((gr) => <div key={gr} className="cb-plist-group"><span>{gr}</span><div className="cb-plist">{ITEMS.filter((it) => it.group === gr).map((it) => <button key={it.kind} onClick={() => { addItem(it.kind, i); setPillMenu(null) }}><span className="cb-plist-ico">{it.icon}</span>{it.label}</button>)}</div></div>)}</div>
+          <div className="cb-pop-scroll">{itemGroups().map((gr) => <div key={gr} className="cb-plist-group"><span>{gr}</span><div className="cb-plist">{allItems().filter((it) => it.group === gr).map((it) => <button key={it.kind} onClick={() => { addItem(it.kind, i); setPillMenu(null) }}><span className="cb-plist-ico">{it.icon}</span>{it.label}</button>)}</div></div>)}</div>
         </PMenu>
         <PMenu id="led" open={pillMenu} setOpen={setPillMenu} title="Thêm đường LED" width={330} label="LED">
           <div className="cb-tiles c4">{LED_ROUTES.map((x) => <Tile key={x} on={false} label={LED_LABEL[x]} onClick={() => { addLed(x, i); setPillMenu(null) }}><LedThumb route={x} /></Tile>)}</div>

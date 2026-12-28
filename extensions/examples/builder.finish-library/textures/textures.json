@@ -1,0 +1,5 @@
+[
+  { "id": "ext_oak_stripes", "name": "Sồi sọc mịn", "category": "wood", "size": 0.5, "maps": { "color": "ext_oak_stripes.png" }, "license": "CC0", "creator": "Builder" },
+  { "id": "ext_walnut_stripes", "name": "Óc chó sọc đậm", "category": "wood", "size": 0.5, "maps": { "color": "ext_walnut_stripes.png" }, "license": "CC0", "creator": "Builder" },
+  { "id": "ext_linen_weave", "name": "Vải lanh dệt", "category": "fabric", "size": 0.3, "maps": { "color": "ext_linen_weave.png" }, "license": "CC0", "creator": "Builder" }
+]

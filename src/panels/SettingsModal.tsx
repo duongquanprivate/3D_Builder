@@ -4,6 +4,7 @@ import { RENDER_SIZES } from '../render'
 import { QUALITY, useStore, WALL_MODES, type SettingsTab } from '../store'
 import { Icon } from '../icons'
 import { Row, SelectField } from './ui'
+import { ExtensionsTab } from './ExtensionsPanel'
 import { getThemeMode, setThemeMode, subscribeTheme, THEME_MODES, type ThemeMode } from '../theme'
 
 type Test = { state: 'idle' | 'testing' | 'ok' | 'fail'; message?: string }
@@ -221,6 +222,7 @@ const TABS: { id: SettingsTab; label: string; hint: string; icon: () => JSX.Elem
   { id: 'general', label: 'General', hint: 'Editor and camera', icon: Icon.gear },
   { id: 'render', label: 'Render', hint: 'Photoreal output', icon: Icon.camera },
   { id: 'connections', label: 'Connections', hint: 'OpenAI and Tripo', icon: Icon.sparkle },
+  { id: 'extensions', label: 'Tiện ích', hint: 'Gói mở rộng và marketplace', icon: Icon.shapes },
   { id: 'storage', label: 'Files & backup', hint: 'Where your work lives', icon: Icon.folder },
   { id: 'shortcuts', label: 'Shortcuts', hint: 'Keyboard', icon: Icon.pointer },
 ]
@@ -472,6 +474,7 @@ export function SettingsModal() {
             {tab === 'general' && <GeneralTab />}
             {tab === 'render' && <RenderTab />}
             {tab === 'storage' && <StorageTab />}
+            {tab === 'extensions' && <ExtensionsTab />}
             {tab === 'shortcuts' && <ShortcutsTab />}
             {tab === 'connections' && (
               <>

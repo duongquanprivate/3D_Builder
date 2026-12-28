@@ -7,6 +7,7 @@ import {
 } from '../materials'
 import { ColorField, Help } from './ui'
 import { useSphere } from '../materialPreview'
+import { useExtensions } from '../extensions/store'
 import { MATERIALS, type PartStyle, type ResolvedStyle } from '../../shared/schema'
 import { TEXTURE_CATEGORIES } from '../../shared/library'
 
@@ -45,6 +46,8 @@ export interface MaterialEditorProps {
 /** Material editor: one-click finishes, texture library, color, fine-tuning and texture mapping. */
 export function MaterialEditorBody({ title, subtitle, style, onChange, onReset, onClose, inline }: MaterialEditorProps) {
   const textures = useMaterials((s) => s.list)
+  const extPresets = useExtensions((s) => s.presets)
+  const extFinishes = extPresets.filter((p) => p.category === 'finish').map((p) => ({ id: p.ext + ':' + p.id, label: p.label, style: p.style }))
   const loaded = useMaterials((s) => s.loaded)
   const big = useSphere(style, 280, 30)
   const [cat, setCat] = useState<TextureCategory | ''>('')
@@ -94,7 +97,7 @@ export function MaterialEditorBody({ title, subtitle, style, onChange, onReset, 
       <section className="mat-sec">
         <span className="field-label">Finish</span>
         <div className="finish-grid">
-          {FINISH_PRESETS.map((p) => {
+          {[...FINISH_PRESETS, ...extFinishes].map((p) => {
             const preview: ResolvedStyle = { ...style, ...p.style, color: style.color }
             return (
               <button key={p.id} className="finish-chip" onClick={() => onChange(p.style)} title={p.label}>

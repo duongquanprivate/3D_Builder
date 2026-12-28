@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "name": "Gói đi kèm",
+  "extensions": [
+    {
+      "id": "builder.cabinet-showcase",
+      "name": "Nội thất tủ nâng cao",
+      "version": "1.0.0",
+      "description": "Giá rượu, giá túi xách, cánh kính chia ô và hai bố cục khoang mới cho Cabinet Mode. Viết hoàn toàn bằng dữ liệu, không chạy mã.",
+      "author": "Builder",
+      "tags": [
+        "Nội thất tủ"
+      ],
+      "download": "builder.cabinet-showcase-1.0.0.b3dx",
+      "sha256": "6471c1a808f86d310d21b8ea9cca8ffbf6ac0d18c6c47e87aa04d7399fae4cfb",
+      "size": 1475,
+      "permissions": [],
+      "provides": [
+        "Nội thất tủ"
+      ]
+    },
+    {
+      "id": "builder.finish-library",
+      "name": "Thư viện gỗ và kính",
+      "version": "1.0.0",
+      "description": "Thêm các loại gỗ, kính, đá và kim loại vào gợi ý nhanh của tab Vật liệu, cùng ba vân gỗ và vải vào thư viện vật liệu.",
+      "author": "Builder",
+      "tags": [
+        "Vật liệu",
+        "Mẫu vật liệu"
+      ],
+      "download": "builder.finish-library-1.0.0.b3dx",
+      "sha256": "0fd33a890741fe8d4310902f0fb528ed3496689db8f1cb9886815b6a67deca85",
+      "size": 53250,
+      "permissions": [],
+      "provides": [
+        "Vật liệu",
+        "Mẫu vật liệu"
+      ]
+    },
+    {
+      "id": "builder.layout-tools",
+      "name": "Công cụ bố trí",
+      "version": "1.0.0",
+      "description": "Ba lệnh cho vật thể đang chọn: căn đều khoảng cách, đặt sát sàn, đánh số tên theo thứ tự. Ví dụ cho tiện ích có lệnh chạy trong sandbox.",
+      "author": "Builder",
+      "tags": [
+        "Lệnh"
+      ],
+      "download": "builder.layout-tools-1.0.0.b3dx",
+      "sha256": "63c4927f315a9997aadb73be263eb96156d8aaa04193d67a4bb526f6dc9d7664",
+      "size": 1551,
+      "permissions": [
+        "scene:read",
+        "scene:write",
+        "ui"
+      ],
+      "provides": [
+        "Lệnh"
+      ]
+    },
+    {
+      "id": "builder.render-moods",
+      "name": "Phong cách render",
+      "version": "1.0.0",
+      "description": "Sáu phong cách ánh sáng và không khí cho ảnh render AI, cùng công cụ render Bút chì chạy ngay trong máy bạn (không gửi ảnh đi đâu).",
+      "author": "Builder",
+      "tags": [
+        "Phong cách render",
+        "Công cụ render"
+      ],
+      "download": "builder.render-moods-1.0.0.b3dx",
+      "sha256": "23333205587cb2ebfe9a39d9b79a9bdd059cb2780f4a958bc29b397c0900559a",
+      "size": 2112,
+      "permissions": [
+        "render"
+      ],
+      "provides": [
+        "Phong cách render",
+        "Công cụ render"
+      ]
+    }
+  ]
+}

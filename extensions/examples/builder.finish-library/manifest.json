@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "builder.finish-library",
+  "name": "Thư viện gỗ và kính",
+  "version": "1.0.0",
+  "description": "Thêm các loại gỗ, kính, đá và kim loại vào gợi ý nhanh của tab Vật liệu, cùng ba vân gỗ và vải vào thư viện vật liệu.",
+  "author": "Builder",
+  "license": "MIT",
+  "api": 1,
+  "permissions": [],
+  "contributes": {
+    "materials": { "dir": "textures" },
+    "presets": [
+      { "id": "birch", "category": "wood", "label": "Bạch dương", "style": { "color": "#e9d9b8", "material": "wood", "roughness": 0.6 } },
+      { "id": "ash-grey", "category": "wood", "label": "Tần bì xám", "style": { "color": "#b8b2a6", "material": "wood", "roughness": 0.62 } },
+      { "id": "smoked-oak", "category": "wood", "label": "Sồi hun khói", "style": { "color": "#6b4f3a", "material": "wood", "roughness": 0.55, "clearcoat": 0.1 } },
+      { "id": "ebony", "category": "wood", "label": "Mun", "style": { "color": "#1f1b18", "material": "wood", "roughness": 0.45, "clearcoat": 0.3 } },
+      { "id": "lacquer-cream", "category": "wood", "label": "Sơn bóng kem", "style": { "color": "#efe6d2", "material": "glossy", "roughness": 0.1, "clearcoat": 1 } },
+      { "id": "lacquer-sage", "category": "wood", "label": "Sơn mờ xanh sage", "style": { "color": "#9fae9a", "material": "matte", "roughness": 0.7 } },
+      { "id": "grey-glass", "category": "glass", "label": "Kính xám", "style": { "color": "#7d8790", "material": "glass", "roughness": 0.05, "opacity": 0.4 } },
+      { "id": "reeded-glass", "category": "glass", "label": "Kính vân sọc mờ", "style": { "color": "#e3eef2", "material": "glass", "roughness": 0.4, "opacity": 0.55, "clearcoat": 0.3 } },
+      { "id": "low-iron", "category": "glass", "label": "Kính siêu trong", "style": { "color": "#f4fbff", "material": "glass", "roughness": 0.02, "opacity": 0.18 } },
+      { "id": "terrazzo", "category": "stone", "label": "Terrazzo sáng", "style": { "color": "#d8d3cb", "material": "glossy", "roughness": 0.22, "clearcoat": 0.3 } },
+      { "id": "black-brushed", "category": "metal", "label": "Đen xước", "style": { "color": "#2a2b2e", "material": "metal", "roughness": 0.5, "metalness": 0.9 } },
+      { "id": "champagne", "category": "metal", "label": "Champagne", "style": { "color": "#cdb892", "material": "metal", "roughness": 0.28, "metalness": 1 } },
+      { "id": "velvet-green", "category": "finish", "label": "Nhung xanh rêu", "style": { "color": "#3f5a46", "material": "fabric", "roughness": 0.9, "sheen": 1, "sheenRoughness": 0.35 } }
+    ]
+  }
+}

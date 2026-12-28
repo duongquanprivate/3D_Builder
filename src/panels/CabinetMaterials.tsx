@@ -6,6 +6,8 @@ import { MaterialEditorBody, Sphere } from './MaterialEditor'
 import { ColorPopover } from './ColorPicker'
 import { MATERIALS } from '../../shared/schema'
 import { IconButton, Section } from './ui'
+import { useExtensions } from '../extensions/store'
+import { PRESET_CATEGORY_LABEL, type PresetCategory } from '../../shared/extensions'
 type Preset = { label: string; style: PartStyle & { color: string; material: ResolvedStyle['material'] } }
 const WOOD: Preset[] = [
   { label: 'Óc chó', style: { color: '#5b3a29', material: 'wood', roughness: 0.55, clearcoat: 0.15 } },
@@ -52,6 +54,7 @@ const LED: Preset[] = [
   { label: 'Trung tính', style: { color: '#fff2d8', material: 'matte', roughness: 0.6, glow: 0.9 } },
   { label: 'Lạnh 6000K', style: { color: '#dbe9ff', material: 'matte', roughness: 0.6, glow: 0.9 } },
 ]
+const CATEGORY_OF: Partial<Record<Role, PresetCategory>> = { main: 'wood', wood: 'wood', dark: 'wood', light: 'wood', accent: 'wood', glass: 'glass', stone: 'stone', metal: 'metal', mirror: 'mirror', glow: 'led' }
 const PRESETS: Partial<Record<Role, { title: string; list: Preset[] }>> = {
   main: { title: 'Gỗ và bề mặt', list: WOOD }, wood: { title: 'Gỗ và bề mặt', list: WOOD }, dark: { title: 'Gỗ và bề mặt', list: WOOD }, light: { title: 'Gỗ và bề mặt', list: WOOD }, accent: { title: 'Gỗ và bề mặt', list: WOOD },
   glass: { title: 'Các loại kính', list: GLASS }, stone: { title: 'Đá và mặt bếp', list: STONE }, metal: { title: 'Kim loại', list: METAL }, mirror: { title: 'Gương', list: MIRROR }, glow: { title: 'Ánh sáng LED', list: LED },
@@ -60,6 +63,7 @@ const PRESETS: Partial<Record<Role, { title: string; list: Preset[] }>> = {
 export function CabinetMaterials({ draft, setParts, children }: { draft: Item; setParts: (f: (p: Record<string, PartStyle>) => Record<string, PartStyle>) => void; children?: ReactNode }) {
   const [slot, setSlot] = useState<Role | null>(null)
   useMaterials((s) => s.list)
+  const extPresets = useExtensions((s) => s.presets)
   const slots = itemSlots(draft)
   const patch = (role: string, style: PartStyle | null) => setParts((p) => {
     const next = { ...p }
@@ -68,7 +72,10 @@ export function CabinetMaterials({ draft, setParts, children }: { draft: Item; s
     return next
   })
   if (slot && slots.some((s) => s.slot === slot)) {
-    const label = slots.find((s) => s.slot === slot)!.label, style = partStyle(draft, slot), presets = PRESETS[slot]
+    const label = slots.find((s) => s.slot === slot)!.label, style = partStyle(draft, slot), base = PRESETS[slot], cat = CATEGORY_OF[slot]
+    // Presets from extensions join the built-in ones for the same kind of surface.
+    const more: Preset[] = cat ? extPresets.filter((p) => p.category === cat).map((p) => ({ label: p.label, style: p.style as Preset['style'] })) : []
+    const presets = base || more.length ? { title: base?.title ?? PRESET_CATEGORY_LABEL[cat!], list: [...(base?.list ?? []), ...more] } : undefined
     return <>
       <div className="cb-back"><button onClick={() => setSlot(null)}>‹ Vật liệu</button><span>{label}</span></div>
       {presets && (

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
-import type { DoorPanel, DoorStyle, LedRoute } from '../../shared/schema'
+import { DOOR_PANELS, type DoorPanel, type DoorStyle, type LedRoute } from '../../shared/schema'
+import { getKits } from '../extensions/kits'
 /** Small drawings for the pickers in Cabinet Mode. They use fixed material colors so a door face looks the same in both themes. */
 const WOOD = '#b98d62', WOOD_DARK = '#8a6644', GLASS = '#cfe6f3', FRAME = '#9aa3ad'
 function Frame({ children, w = 30, h = 40 }: { children: ReactNode; w?: number; h?: number }) {
@@ -17,10 +18,23 @@ export function PanelThumb({ panel }: { panel: DoorPanel }) {
     case 'cnc-h': return <Frame><rect x="2" y="2" width="26" height="36" rx="1.5" fill={WOOD} />{lines(12, 5, 35, (y, i) => <rect key={i} x="5" y={y - 0.4} width="20" height="0.8" fill={WOOD_DARK} />)}</Frame>
     case 'shaker': return <Frame><rect x="2" y="2" width="26" height="36" rx="1.5" fill={WOOD} /><rect x="7" y="7" width="16" height="26" fill="none" stroke={WOOD_DARK} strokeWidth="1.2" /><rect x="8" y="8" width="14" height="24" fill="#a67c55" /></Frame>
     case 'frame-glass': return <Frame><rect x="2" y="2" width="26" height="36" rx="1.5" fill={FRAME} /><rect x="5" y="5" width="20" height="30" fill={GLASS} /><path d="M8 30 L20 9" stroke="#fff" strokeWidth="1.6" opacity=".6" /></Frame>
-    default: return <Frame><rect x="2" y="2" width="26" height="36" rx="1.5" fill={WOOD} stroke={WOOD_DARK} /></Frame>
+    default: {
+      const sw = getKits().panels.get(panel)?.swatch
+      if (!sw) return <Frame><rect x="2" y="2" width="26" height="36" rx="1.5" fill={WOOD} stroke={WOOD_DARK} /></Frame>
+      const line = sw.stripe ?? '#00000044'
+      return <Frame><rect x="2" y="2" width="26" height="36" rx="1.5" fill={sw.color} />
+        {sw.stripes === 'vertical' && lines(8, 4, 26, (x, i) => <rect key={i} x={x - 0.5} y="3" width="1" height="34" fill={line} />)}
+        {sw.stripes === 'horizontal' && lines(10, 4, 36, (y, i) => <rect key={i} x="3" y={y - 0.5} width="24" height="1" fill={line} />)}
+        {sw.stripes === 'grid' && <>{lines(3, 4, 26, (x, i) => <rect key={`v${i}`} x={x - 0.5} y="3" width="1" height="34" fill={line} />)}{lines(5, 4, 36, (y, i) => <rect key={`h${i}`} x="3" y={y - 0.5} width="24" height="1" fill={line} />)}</>}
+      </Frame>
+    }
   }
 }
-export const PANEL_LABEL: Record<DoorPanel, string> = { solid: 'Ván đặc', glass: 'Kính trong', ribbed: 'Kính ép vân', mirror: 'Gương', 'slat-v': 'Lam dọc', 'slat-h': 'Lam ngang', 'cnc-v': 'CNC lam dọc', 'cnc-h': 'CNC lam ngang', shaker: 'Khung shaker', 'frame-glass': 'Khung nhôm kính' }
+const PANEL_LABELS: Record<string, string> = { solid: 'Ván đặc', glass: 'Kính trong', ribbed: 'Kính ép vân', mirror: 'Gương', 'slat-v': 'Lam dọc', 'slat-h': 'Lam ngang', 'cnc-v': 'CNC lam dọc', 'cnc-h': 'CNC lam ngang', shaker: 'Khung shaker', 'frame-glass': 'Khung nhôm kính' }
+/** Name of a door face, from the app or from an extension. */
+export const panelLabel = (p: DoorPanel): string => PANEL_LABELS[p] ?? getKits().panels.get(p)?.label ?? 'Mặt cánh của tiện ích đã gỡ'
+/** Every door face on offer: built-in first, then the extensions'. */
+export const allPanels = (): DoorPanel[] => [...DOOR_PANELS, ...(getKits().panels.keys() as Iterable<DoorPanel>)]
 export function StyleThumb({ style }: { style: DoorStyle }) {
   const door = (x: number, w: number, extra?: ReactNode) => <g><rect x={x} y="4" width={w} height="32" rx="1" fill="var(--panel3)" stroke="currentColor" strokeWidth="1.2" />{extra}</g>
   switch (style) {

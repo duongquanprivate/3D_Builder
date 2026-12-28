@@ -1,4 +1,5 @@
 // Scene schema shared by the browser app and the Node server.
+import { KIT_KEY_RE } from './kitKey'
 // Units: meters. X right, Y up, Z toward the viewer. Room is centered on the origin.
 
 export const KINDS = [
@@ -141,15 +142,19 @@ export const HANDLE_STYLES = ['bar', 'knob', 'edge', 'none'] as const
 export type HandleStyle = (typeof HANDLE_STYLES)[number]
 /** Door faces: plain board, clear / fluted glass, mirror, wood slats (lam), CNC-grooved board, shaker frame, aluminium frame with glass. */
 export const DOOR_PANELS = ['solid', 'glass', 'ribbed', 'mirror', 'slat-v', 'slat-h', 'cnc-v', 'cnc-h', 'shaker', 'frame-glass'] as const
-export type DoorPanel = (typeof DOOR_PANELS)[number]
+export type BuiltInPanel = (typeof DOOR_PANELS)[number]
+/** A built-in face, or one an extension added (`x:<extension>:<kit>`). */
+export type DoorPanel = BuiltInPanel | `x:${string}`
+export const isDoorPanel = (v: unknown): v is DoorPanel => typeof v === 'string' && ((DOOR_PANELS as readonly string[]).includes(v) || KIT_KEY_RE.test(v))
 /** Starting pitch (center to center of slats or grooves), gap and frame width, in meters, for each door face. */
-export const PANEL_DEFAULTS: Record<DoorPanel, { pitch: number; gap: number; frame: number }> = {
+const PANEL_BUILTIN_DEFAULTS: Record<BuiltInPanel, { pitch: number; gap: number; frame: number }> = {
   solid: { pitch: 0.05, gap: 0.012, frame: 0.07 }, glass: { pitch: 0.05, gap: 0.012, frame: 0.07 }, mirror: { pitch: 0.05, gap: 0.012, frame: 0.07 },
   ribbed: { pitch: 0.02, gap: 0.004, frame: 0.07 }, 'slat-v': { pitch: 0.05, gap: 0.02, frame: 0.07 }, 'slat-h': { pitch: 0.05, gap: 0.02, frame: 0.07 },
   'cnc-v': { pitch: 0.04, gap: 0.006, frame: 0.07 }, 'cnc-h': { pitch: 0.04, gap: 0.006, frame: 0.07 }, shaker: { pitch: 0.05, gap: 0.012, frame: 0.07 }, 'frame-glass': { pitch: 0.05, gap: 0.012, frame: 0.03 },
 }
+export const PANEL_DEFAULTS = (p: DoorPanel) => PANEL_BUILTIN_DEFAULTS[p as BuiltInPanel] ?? { pitch: 0.05, gap: 0.012, frame: 0.07 }
 /** The door of one bay: how it opens (left or right hinge, two leaves, or sliding), its handle, and what the face looks like. */
-export interface DoorSpec { style: DoorStyle; handle: HandleStyle; panel: DoorPanel; pitch: number; gap: number; frame: number }
+export interface DoorSpec { style: DoorStyle; handle: HandleStyle; panel: DoorPanel; pitch: number; gap: number; frame: number; /** Values for the parameters of an extension face. */ params?: Record<string, number> }
 /** Things inside a bay. `position` is the center height as a fraction of the clear height. */
 export const INTERIOR_TYPES = [
   'rod', 'drawer', 'basket', 'pants', 'shoe', 'divider', 'mirror', 'desk',
@@ -158,7 +163,10 @@ export const INTERIOR_TYPES = [
   // Kitchen fittings
   'bottle', 'carousel', 'bin', 'appliance',
 ] as const
-export type InteriorType = (typeof INTERIOR_TYPES)[number]
+export type BuiltInInterior = (typeof INTERIOR_TYPES)[number]
+/** A built-in thing, or one an extension added (`x:<extension>:<kit>`). */
+export type InteriorType = BuiltInInterior | `x:${string}`
+export const isInteriorType = (v: unknown): v is InteriorType => typeof v === 'string' && ((INTERIOR_TYPES as readonly string[]).includes(v) || KIT_KEY_RE.test(v))
 /** Drawer inserts and appliance kinds, for `Interior.variant`. */
 export const DRAWER_VARIANTS = ['plain', 'jewelry', 'watch', 'cutlery', 'plates', 'socks'] as const
 export const APPLIANCE_VARIANTS = ['oven', 'microwave', 'dishwasher'] as const
@@ -170,11 +178,14 @@ export interface Interior {
   depth?: number
   /** Drawers: what the inside holds (jewelry tray, watch cushions, cutlery tray, plate pegs, sock grid). Appliances: oven, microwave or dishwasher. */
   variant?: string
+  /** Values for the parameters of an extension kit. */
+  params?: Record<string, number>
 }
-export const INTERIOR_HEIGHT: Record<InteriorType, number> = {
+export const INTERIOR_HEIGHT: Record<BuiltInInterior, number> = {
   rod: 0.18, drawer: 0.18, basket: 0.18, pants: 0.1, shoe: 0.1, divider: 0.35, mirror: 1.2, desk: 0.04,
   tie: 0.08, valet: 0.08, hook: 0.06, safe: 0.3, glass: 0.008, hamper: 0.4, bottle: 0.6, carousel: 0.6, bin: 0.35, appliance: 0.6,
 }
+export const interiorHeight = (type: InteriorType) => INTERIOR_HEIGHT[type as BuiltInInterior] ?? 0.2
 /** Kitchen cabinets: where the cabinet sits in a run and what sits on it. */
 export const KITCHEN_ROLES = ['base', 'wall', 'tall', 'island'] as const
 export type KitchenRole = (typeof KITCHEN_ROLES)[number]
@@ -236,6 +247,13 @@ export interface CabinetConfig {
   sheetHeight: number
   waste: number
 }
+/** Values for kit parameters: a few short names with finite numbers. */
+function cleanParams(raw: any): Record<string, number> | undefined {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined
+  const out: Record<string, number> = {}
+  for (const [k, v] of Object.entries(raw).slice(0, 8)) if (/^[a-z][A-Za-z0-9]{0,11}$/.test(k) && typeof v === 'number' && Number.isFinite(v)) out[k] = Math.max(-100, Math.min(100, v))
+  return Object.keys(out).length ? out : undefined
+}
 function sanitizeKitchen(raw: any, bayCount: number): KitchenSpec {
   const n = (v: unknown, fallback: number, lo: number, hi: number) => typeof v === 'number' && Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : fallback
   const role: KitchenRole = KITCHEN_ROLES.includes(raw?.role) ? raw.role : 'base'
@@ -253,12 +271,13 @@ export function sanitizeCabinet(raw: any): CabinetConfig {
   const n = (v: unknown, fallback: number, lo: number, hi: number) => typeof v === 'number' && Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : fallback
   const bays = Array.isArray(raw?.shelves) && raw.shelves.length ? raw.shelves.slice(0, 8) : [[0.33, 0.66], [0.5]]
   const door = (v: any, i: number): DoorSpec => {
-    const panel: DoorPanel = DOOR_PANELS.includes(v?.panel) ? v.panel : v?.glass === true ? 'glass' : 'solid'
-    const d = PANEL_DEFAULTS[panel]
+    const panel: DoorPanel = isDoorPanel(v?.panel) ? v.panel : v?.glass === true ? 'glass' : 'solid'
+    const d = PANEL_DEFAULTS(panel)
     return {
       style: DOOR_STYLES.includes(v?.style) ? v.style : i % 2 === 0 ? 'left' : 'right',
       handle: HANDLE_STYLES.includes(v?.handle) ? v.handle : 'bar',
       panel, pitch: n(v?.pitch, d.pitch, 0.01, 0.3), gap: n(v?.gap, d.gap, 0.002, 0.15), frame: n(v?.frame, d.frame, 0.02, 0.2),
+      ...(cleanParams(v?.params) ? { params: cleanParams(v?.params) } : {}),
     }
   }
   const validBay = (v: any) => Number.isInteger(v?.bay) && v.bay >= 0 && v.bay < bays.length
@@ -267,9 +286,10 @@ export function sanitizeCabinet(raw: any): CabinetConfig {
     bayDoors: bays.map((_: unknown, i: number) => door(Array.isArray(raw?.bayDoors) ? raw.bayDoors[i] : undefined, i)),
     thickness: n(raw?.thickness, 0.018, 0.006, 0.04), backThickness: n(raw?.backThickness, 0.006, 0.003, 0.02),
     shelves: bays.map((bay: unknown) => Array.isArray(bay) ? bay.slice(0, 15).map((x: unknown) => n(x, 0.5, 0.02, 0.98)).sort((a: number, b: number) => a - b) : []),
-    interiors: Array.isArray(raw?.interiors) ? raw.interiors.slice(0, 80).filter((v: any) => INTERIOR_TYPES.includes(v?.type) && validBay(v)).map((v: any) => ({
-      type: v.type, bay: v.bay, position: n(v.position, 0.5, 0, 1), height: n(v.height, INTERIOR_HEIGHT[v.type as InteriorType], 0.005, 2), ...(v.type === 'drawer' && v.external === true ? { external: true } : {}), ...(v.type === 'desk' ? { depth: n(v.depth, 0.45, 0.1, 1.5) } : {}),
+    interiors: Array.isArray(raw?.interiors) ? raw.interiors.slice(0, 80).filter((v: any) => isInteriorType(v?.type) && validBay(v)).map((v: any) => ({
+      type: v.type, bay: v.bay, position: n(v.position, 0.5, 0, 1), height: n(v.height, interiorHeight(v.type), 0.005, 2), ...(v.type === 'drawer' && v.external === true ? { external: true } : {}), ...(v.type === 'desk' ? { depth: n(v.depth, 0.45, 0.1, 1.5) } : {}),
       ...(v.type === 'drawer' && (DRAWER_VARIANTS as readonly string[]).includes(v.variant) && v.variant !== 'plain' ? { variant: v.variant } : {}),
+      ...(cleanParams(v.params) ? { params: cleanParams(v.params) } : {}),
       ...(v.type === 'appliance' ? { variant: (APPLIANCE_VARIANTS as readonly string[]).includes(v.variant) ? v.variant : 'oven' } : {}),
     })) : [],
     leds: Array.isArray(raw?.leds) ? raw.leds.slice(0, 40).filter((v: any) => LED_ROUTES.includes(v?.route) && validBay(v)).map((v: any) => ({ bay: v.bay, route: v.route, shelf: Number.isInteger(v.shelf) ? Math.max(-1, Math.min(14, v.shelf)) : -1, on: v.on !== false })) : [],
